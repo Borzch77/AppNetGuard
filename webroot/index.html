@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("apg-theme")||"light")}catch(e){}</script>
+<title>AppNet Guard 1.20.2</title>
+<style>
+  :root{
+    --p:#0a84ff; --s:#28b84c; --w:#ff9f0a; --e:#ff453a;
+    --bg:#eef1f6; --c:#ffffff; --soft:#f6f7fa; --soft2:#f9fafc; --chip:#eef0f4;
+    --line:#e2e5ea; --text:#16171a; --muted:#7e828b; --sub:#555a63; --track:#d3d7df;
+    --accent-soft:#eaf3ff; --shadow:0 2px 12px rgba(20,30,50,.07);
+    --goodbg:#e3f8e9; --goodtx:#19733a; --warnbg:#fff2df; --warntx:#9a5a00;
+    --badbg:#ffe7e4; --badtx:#b73028; --btnsec:#7c828d;
+    --toastbg:#1b1c20; --toasttx:#ffffff; --rank:rgba(0,0,0,.045);
+  }
+  html[data-theme="dark"],body[data-theme="dark"]{
+    --p:#4aa8ff; --s:#3ddc6b; --w:#ffb340; --e:#ff6b61;
+    --bg:#0b0d11; --c:#171a20; --soft:#1e222a; --soft2:#1b1f26; --chip:#272c36;
+    --line:#333945; --text:#f2f4f8; --muted:#a0a6b3; --sub:#c7ccd6; --track:#414857;
+    --accent-soft:#132538; --shadow:0 4px 18px rgba(0,0,0,.38);
+    --goodbg:#10361f; --goodtx:#6ee596; --warnbg:#3d2c10; --warntx:#ffca6e;
+    --badbg:#401714; --badtx:#ff9d94; --btnsec:#3b414d;
+    --toastbg:#eef1f7; --toasttx:#12141a; --rank:rgba(255,255,255,.055);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{font-family:-apple-system,Roboto,sans-serif;background:radial-gradient(900px 420px at 50% -120px,var(--accent-soft),transparent 65%),var(--bg);color:var(--text);margin:0;padding:12px;font-size:15px;transition:background .25s,color .25s}
+  .card{background:var(--c);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--line);transition:background .25s,border-color .25s}
+  h1{font-size:19px;margin:0;color:var(--text)}
+  h2{font-size:16px;margin:0 0 10px;color:var(--text)}
+  h3{font-size:14px;margin:0 0 8px;color:var(--text)}
+  .muted{color:var(--muted);font-size:12px;line-height:1.4}
+  .row{display:flex;align-items:center;gap:8px}
+  .grow{flex:1;min-width:0}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:17px 15px;font-family:inherit;font-size:15px;font-weight:800;background:var(--p);color:#fff;cursor:pointer;text-align:center;transition:transform .12s,opacity .15s,background .2s}
+  .btn:active{transform:scale(.985);opacity:.85}
+  .btn:disabled{background:var(--track);color:var(--muted)}
+  .btn.sec{background:var(--btnsec)}
+  .btn.ok{background:var(--s);color:#07130b}
+  .btn.warn{background:var(--w);color:#241703}
+  .btn.danger{background:var(--e)}
+  .btn.sm{padding:13px 12px;font-size:13px;border-radius:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  input,select{width:100%;padding:13px 12px;border-radius:12px;border:1px solid var(--line);font-family:inherit;font-size:15px;background:var(--soft2);color:var(--text);outline:none;transition:border-color .2s,background .2s}
+  input:focus,select:focus{border-color:var(--p);background:var(--c)}
+  input::placeholder{color:var(--muted)}
+  .app{display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:13px;background:var(--soft2);margin-bottom:8px;cursor:pointer;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+  .app:active{background:var(--accent-soft)}
+  .app.active{border-color:var(--p);background:var(--accent-soft)}
+  .app-ico{width:38px;height:38px;border-radius:10px;flex:none;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--sub);overflow:hidden}
+  .app-ico img{width:100%;height:100%;object-fit:cover}
+  .proc-shot.ph img{width:58px;height:58px;border-radius:14px;object-fit:cover;opacity:.88}
+  .app .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .app .pk{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;margin-left:6px;background:var(--chip);color:var(--sub)}
+  .tag.sh{background:var(--warnbg);color:var(--warntx)}
+  .tag.tr{background:var(--badbg);color:var(--badtx)}
+  .tag.off{background:var(--chip);color:var(--muted)}
+  .tag.on{background:var(--goodbg);color:var(--goodtx)}
+  .mini{border:none;border-radius:9px;padding:8px 11px;font-family:inherit;font-size:11px;font-weight:800;color:#fff;flex:none;margin-left:6px;transition:opacity .15s,transform .12s}
+  .mini:active{transform:scale(.96)}
+  .mini.off{background:var(--e)}
+  .mini.on{background:var(--s);color:#07130b}
+  .mini.edit{background:var(--chip);color:var(--sub)}
+  .mini:disabled,.mini.edit:disabled{background:var(--chip);color:var(--muted);opacity:.55}
+  .seg{display:flex;background:var(--chip);border-radius:12px;padding:4px;margin-bottom:8px;gap:4px}
+  .seg-btn{flex:1;border:none;background:transparent;padding:11px 7px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:var(--muted);transition:background .2s,color .2s}
+  .seg-btn.active{background:var(--c);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .rules-sec{font-size:12px;font-weight:800;color:var(--sub);margin:14px 0 6px}
+  .rule-app{background:var(--soft2);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px}
+  .rule-title{font-size:13px;font-weight:800;margin-bottom:4px;color:var(--text)}
+  .rule-line{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;word-break:break-all;color:var(--text)}
+  .proc-cards{display:flex;gap:14px;overflow-x:auto;padding:26px 18px 18px;scroll-behavior:smooth;scroll-snap-type:x mandatory;scroll-padding-left:14px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;align-items:flex-start}
+  .proc-card{flex:none;width:210px;background:var(--soft2);border-radius:16px;padding:8px;border:1.5px solid var(--line);opacity:.62;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s,box-shadow .28s,filter .28s,border-color .28s;scroll-snap-align:center;scroll-snap-stop:always;transform-origin:center bottom;position:relative;z-index:1}
+  .proc-card.sel{opacity:1;transform:scale(1.07);z-index:3;box-shadow:0 12px 28px rgba(10,132,255,.24);border-color:var(--p);animation:selGlow 2.8s ease-in-out infinite}
+  @keyframes selGlow{0%,100%{box-shadow:0 8px 20px rgba(10,132,255,.16)}50%{box-shadow:0 14px 30px rgba(10,132,255,.32)}}
+  .proc-card:not(.sel){transform:scale(.94)}
+  .proc-card.active{opacity:.85}
+  .proc-card.active.sel{opacity:1}
+  .proc-shot{width:100%;height:120px;border-radius:10px;object-fit:cover;background:linear-gradient(135deg,var(--chip),var(--soft));display:block;color:var(--muted)}
+  .proc-shot.ph{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center;padding:10px}
+  .proc-row{display:flex;align-items:center;gap:7px;margin-top:7px;min-width:0}
+  .proc-ico{width:32px;height:32px;border-radius:9px;flex:none;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--sub);overflow:hidden}
+  .proc-ico img{width:100%;height:100%;object-fit:cover}
+  .proc-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);min-width:0}
+  .pc-count{position:absolute;right:13px;top:13px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;font-weight:800;border-radius:8px;padding:3px 7px;backdrop-filter:blur(4px)}
+  .proc-head{font-size:13px;font-weight:800;margin:2px 0 8px;color:var(--text);white-space:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:3px}
+  .proc-head::-webkit-scrollbar{display:none}
+  .proc-conns{background:var(--c);border:1px solid var(--line);border-radius:14px;max-height:52vh;overflow-y:auto;padding:6px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;transition:box-shadow .25s,transform .25s}
+  body.procs-mode{height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:10px 12px 12px}
+  body.procs-mode .topbar{flex:none}
+  body.procs-mode #box-procs{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0}
+  body.procs-mode #proc-cards,body.procs-mode #proc-head,body.procs-mode #proc-meta{flex:none}
+  body.procs-mode .proc-conns{flex:1;min-height:0;max-height:none}
+  .proc-conn{padding:10px 10px;border-bottom:1px solid var(--line);transition:opacity .45s,background .45s,transform .45s;background:var(--c);color:var(--text);border-left:3px solid transparent;cursor:pointer}
+  .proc-conn:active{box-shadow:inset 0 0 0 2px var(--p)}
+  .proc-conn:last-child{border-bottom:none}
+  .proc-conn.st-active{background:var(--goodbg);border-left-color:var(--s)}
+  .proc-conn.st-wait{background:var(--warnbg);border-left-color:var(--w)}
+  .proc-conn.st-off{background:var(--badbg);border-left-color:var(--e);opacity:.82}
+  .st-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.08);color:var(--sub);white-space:nowrap}
+  .st-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:5px;vertical-align:middle}
+  .st-active .st-dot{background:var(--s);animation:dotPulse 1.6s ease-in-out infinite}
+  .st-wait .st-dot{background:var(--w);animation:dotPulse 2.4s ease-in-out infinite}
+  .st-off .st-dot{background:var(--e)}
+  @keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+  .proc-conn.new{border-radius:10px;animation:procIn .42s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 0 0 1.5px var(--p)}
+  @keyframes procIn{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .proc-conn .hn{font-size:13px;font-weight:800;word-break:break-all;color:var(--text)}
+  .proc-conn .mt{font-size:11px;color:var(--muted);word-break:break-all;margin-top:3px;line-height:1.35}
+  .proc-empty{text-align:center;color:var(--muted);font-size:12px;padding:18px;line-height:1.45}
+  #list{max-height:48vh;overflow-y:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
+  .spin{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--p);border-radius:50%;animation:sp .9s linear infinite;margin:0 auto 14px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:14px 0}
+  .bar>i{display:block;height:100%;width:0;background:var(--p);transition:width .35s}
+  .prog-line{font-size:11px;color:var(--muted);text-align:center;line-height:1.45;margin:4px 0 10px}
+  .tool-btn:disabled{opacity:.38;cursor:not-allowed}
+  .cpu-row{display:grid;grid-template-columns:56px 1fr 48px;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:12px}
+  .cpu-row:last-child{border-bottom:none}
+  .cpu-row{cursor:pointer}
+  .cpu-row:active{background:var(--soft2)}
+  .cpu-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:3px}
+  .cpu-bar>i{display:block;height:100%;background:var(--p)}
+  .cpu-pid{font-weight:800;color:var(--sub);font-size:11px}
+  .cpu-pct{font-weight:800;text-align:right;color:var(--p)}
+  .cpu-sub{font-size:10px;color:var(--muted);word-break:break-all;line-height:1.3}
+  .center{text-align:center}
+  .badge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap}
+  .badge.bad{background:var(--badbg);color:var(--badtx)}
+  .badge.good{background:var(--goodbg);color:var(--goodtx)}
+  .badge.warn{background:var(--warnbg);color:var(--warntx)}
+  .host{display:flex;align-items:flex-start;gap:10px;padding:12px 12px;border-bottom:1px solid var(--line);color:var(--text)}
+  .host:last-child{border-bottom:none}
+  .host-line{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+  .host .hn{font-weight:800;font-size:13px;word-break:break-all;color:var(--text);min-width:0}
+  .host .mt{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-all;line-height:1.4}
+  .host .rs{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.4;word-break:break-word}
+  .host-act{display:flex;justify-content:flex-end;margin-top:6px}
+  #hosts{background:var(--soft2);border-radius:12px;border:1px solid var(--line);max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #comps{background:var(--soft2);border-radius:12px;border:1px solid var(--line);padding:2px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sdk{display:flex;flex-wrap:wrap;gap:6px}
+  .sdk span{background:var(--warnbg);color:var(--warntx);font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px}
+  .comp{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid var(--line);font-size:12px;color:var(--text)}
+  .comp:last-child{border-bottom:none}
+  .comp .cn{flex:1;word-break:break-all}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--track);flex:none}
+  .dot.on{background:var(--s)}
+  .chk{width:23px;height:23px;flex:none;accent-color:var(--p)}
+  .hide{display:none!important}
+  #status{display:none!important}
+  #toast{position:fixed;z-index:200;max-width:82vw;background:var(--toastbg);color:var(--toasttx);font-size:12px;font-weight:700;line-height:1.4;padding:10px 13px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .18s;pointer-events:none;white-space:pre-wrap;word-break:break-word}
+  #toast.show{opacity:1}
+  #toast.err{background:var(--e);color:#fff}
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px 2px 10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--p),#5e5ce6);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex:none;box-shadow:0 4px 14px rgba(10,132,255,.3)}
+  .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .topright{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}
+  .topline{display:flex;align-items:center;gap:7px}
+  .theme-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--c);color:var(--text);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:transform .15s,background .2s}
+  .theme-btn:active{transform:scale(.94)}
+  .switch{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .switch input{display:none}
+  .slider{width:38px;height:22px;border-radius:22px;background:var(--track);position:relative;transition:background .2s;flex:none}
+  .slider:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .slider{background:var(--s)}
+  .switch input:checked + .slider:after{transform:translateX(16px)}
+  .switch-label{font-size:10px;font-weight:800;white-space:nowrap}
+  .switch-label.on{color:var(--goodtx)}
+  .switch-label.off{color:var(--badtx)}
+  .dash{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dash-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--line);background:var(--soft2);border-radius:17px;padding:16px 14px;min-height:128px;text-align:left;box-shadow:none;transition:transform .15s,background .2s,border-color .2s,opacity .2s}
+  .dash-tile:active{transform:scale(.98);background:var(--accent-soft)}
+  .dash-tile.disabled{opacity:.45}
+  .dash-tile.on{border-color:var(--p);background:var(--accent-soft)}
+  .di{font-size:27px;line-height:1;color:var(--p)}
+  .dtitle{font-size:15px;font-weight:800;margin-top:7px;color:var(--text);line-height:1.15}
+  .dsub{font-size:10px;color:var(--muted);font-weight:700;margin-top:2px}
+  .dbadge{position:absolute;right:12px;top:12px;font-size:10px;font-weight:800;background:var(--chip);color:var(--sub);border-radius:8px;padding:4px 8px}
+  .dash-tile.on .dbadge{background:var(--goodbg);color:var(--goodtx)}
+  .page-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .page-title{font-size:17px;margin:0;color:var(--text)}
+  .page-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iconbtn{width:42px;height:42px;border:none;border-radius:50%;background:var(--soft2);color:var(--text);font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--line);transition:background .15s,transform .12s}
+  .iconbtn:active{transform:scale(.94);background:var(--chip)}
+  .apps-bar{display:flex;justify-content:flex-end;margin:9px 0 2px}
+  .app-hero{display:flex;align-items:center;gap:13px;padding:13px;background:var(--soft2);border:1px solid var(--line);border-radius:15px;margin-bottom:11px}
+  .app-avatar{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--chip),var(--soft));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--sub);overflow:hidden;flex:none}
+  .app-avatar img{width:100%;height:100%;object-fit:cover}
+  .app-name{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .dur-line{display:flex;align-items:center;gap:10px}
+  .dur-line select{width:auto;flex:1;padding:10px 11px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:13px 0 8px}
+  .section-title{font-size:13px;font-weight:800;color:var(--text)}
+  #modal,#input-modal{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  #modal .box,#input-modal .box{background:var(--c);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:430px;box-shadow:0 20px 50px rgba(0,0,0,.42)}
+  #modal .msg,#input-modal .msg{color:var(--text);font-size:14px;font-weight:600;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin-bottom:14px}
+  #modal .box .grid2,#input-modal .box .grid2{margin-top:4px}
+  #input-value{background:var(--soft2);color:var(--text)}
+  /* ---------- панель-лист (блокировка, инструменты, анализ) ---------- */
+  #panel-modal{position:fixed;inset:0;z-index:320;display:flex;align-items:flex-end;justify-content:center;padding:8px;background:rgba(0,0,0,.48);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  #panel-modal .pbox{background:var(--c);color:var(--text);border:1px solid var(--line);border-radius:20px;width:100%;max-width:540px;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+  .phead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex:none}
+  .ptitle{font-size:15px;font-weight:800;flex:1;min-width:0;word-break:break-all}
+  .pclose{width:34px;height:34px;border:none;border-radius:50%;background:var(--soft2);color:var(--text);font-size:17px;border:1px solid var(--line)}
+  .pbody{padding:13px 16px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .pnote{font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0 10px}
+  .block-opt{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--soft2);color:var(--text);margin-bottom:8px;font-family:inherit}
+  .block-opt.sel{border-color:var(--p);background:var(--accent-soft);box-shadow:0 0 0 1px var(--p) inset}
+  .block-opt .bo-ic{width:34px;height:34px;border-radius:10px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  .block-opt.sel .bo-ic{background:var(--p);color:#fff}
+  .block-opt .bo-t{font-size:13px;font-weight:800;color:var(--text)}
+  .block-opt .bo-d{font-size:11px;color:var(--muted);line-height:1.35;margin-top:2px}
+  .block-opt .bo-s{font-size:10px;font-weight:800;color:var(--p);margin-top:4px}
+  .tool-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .tool-btn{border:1px solid var(--line);background:var(--soft2);color:var(--text);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12px;font-weight:800}
+  .tool-btn:active{background:var(--accent-soft)}
+  .tool-btn.on{background:var(--p);color:#fff;border-color:var(--p)}
+  .tool-sep{display:flex;align-items:center;gap:8px;margin:14px 0 10px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .tool-sep:before,.tool-sep:after{content:"";flex:1;height:1px;background:var(--line)}
+  .tool-sep:empty{gap:0}
+  pre.out{background:var(--soft2);border:1px solid var(--line);border-radius:11px;padding:10px;font-size:11px;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:44vh;overflow:auto;color:var(--text);margin:8px 0 0}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;border-bottom:1px solid var(--line);word-break:break-word}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--muted);flex:none}
+  .kv .v{text-align:right;font-weight:700;color:var(--text)}
+  .pkt{border:1px solid var(--line);border-radius:11px;margin-bottom:7px;background:var(--soft2);overflow:hidden}
+  .pkt summary{padding:9px 10px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;list-style:none}
+  .pkt summary::-webkit-details-marker{display:none}
+  .pkt summary .pk-meta{font-weight:400;color:var(--muted);font-size:10px;margin-top:2px;display:block}
+  .pkt .pk-body{padding:0 10px 10px;font-size:11px;color:var(--sub)}
+  .pkt pre{background:var(--c);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:10px;white-space:pre-wrap;word-break:break-all;max-height:22vh;overflow:auto;color:var(--text)}
+  .ana-list{margin:0 0 8px;padding-left:18px;font-size:12px;color:var(--sub);line-height:1.5}
+  .ana-list li{margin-bottom:3px}
+  .chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+  .chiprow span{font-size:10px;font-weight:800;padding:5px 8px;border-radius:8px;background:var(--chip);color:var(--sub)}
+  .risk{font-size:11px;font-weight:800;padding:5px 9px;border-radius:9px;display:inline-block}
+  .risk.low{background:var(--goodbg);color:var(--goodtx)}
+  .risk.mid{background:var(--warnbg);color:var(--warntx)}
+  .risk.high{background:var(--badbg);color:var(--badtx)}
+  .mini.ic{padding:9px 11px;font-size:13px;line-height:1;background:var(--chip);color:var(--sub)}
+  .host .tools{display:flex;gap:6px;flex:none}
+  .host .tools .mini{margin-left:0}
+  .proc-tools{display:flex;gap:8px;margin-bottom:9px}
+  .proc-tools .btn{flex:1}
+  .app-quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+  .app-quick span{font-size:10px;font-weight:800;padding:5px 8px;border-radius:8px;background:var(--chip);color:var(--sub)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">🛡</div>
+    <div class="grow">
+      <h1>AppNet Guard</h1>
+      <div class="sub">Файрволл по приложениям</div>
+    </div>
+  </div>
+  <div class="topright">
+    <div class="topline">
+      <span class="badge warn" id="ver">v1.20.2</span>
+      <button class="theme-btn" id="btn-theme" title="Ночная тема">☀️</button>
+    </div>
+    <label class="switch" id="mod-switch">
+      <input type="checkbox" id="mod-enabled" checked>
+      <span class="slider"></span>
+      <span class="switch-label on" id="mod-label">Модуль включён</span>
+    </label>
+  </div>
+</div>
+<div id="status" class="status">Запуск…</div>
+<div class="bar hide" id="boot-bar" style="max-width:240px;margin:8px auto 0"><i style="width:0%"></i></div>
+<div id="diag" class="hide"></div>
+
+<div class="card" id="box-main">
+  <div class="dash">
+    <button class="dash-tile" id="tile-apps">
+      <span class="di">▦</span>
+      <span class="dtitle">Приложения</span>
+      <span class="dsub">Список и блокировка</span>
+      <span class="dbadge" id="tile-apps-count">0</span>
+    </button>
+    <button class="dash-tile" id="tile-procs">
+      <span class="di">▤</span>
+      <span class="dtitle">Процессы</span>
+      <span class="dsub">Активные соединения</span>
+      <span class="dbadge" id="tile-procs-count">0</span>
+    </button>
+    <button class="dash-tile" id="tile-hunt">
+      <span class="di">◎</span>
+      <span class="dtitle">Охота на рекламу</span>
+      <span class="dsub">Плавающая кнопка AD</span>
+      <span class="dbadge" id="tile-hunt-status">AD</span>
+    </button>
+    <button class="dash-tile" id="tile-rules">
+      <span class="di">⚙️</span>
+      <span class="dtitle">Фильтры</span>
+      <span class="dsub">Активные правила</span>
+      <span class="dbadge" id="tile-rules-count">0</span>
+    </button>
+    <button class="dash-tile" id="tile-cpu">
+      <span class="di">⟬</span>
+      <span class="dtitle">CPU (root)</span>
+      <span class="dsub">Root-процессы, % CPU</span>
+      <span class="dbadge" id="tile-cpu-load">—</span>
+    </button>
+  </div>
+</div>
+
+<div class="card hide" id="box-apps">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-apps-back">‹</button>
+    <div class="grow">
+      <h2 class="page-title">Приложения</h2>
+      <div class="page-sub" id="apps-hint">Выберите приложение</div>
+    </div>
+    <span class="badge" id="apps-count">0</span>
+  </div>
+  <input type="text" id="q" placeholder="Поиск по названию или пакету…" autocomplete="off">
+  <div class="apps-bar"><button class="btn sec sm" id="btn-refresh">Обновить список</button></div>
+  <div id="list"><div class="center muted" style="padding:24px">Загрузка списка…</div></div>
+  <button class="btn sec sm hide" id="btn-more" style="margin-top:8px">Показать ещё</button>
+</div>
+
+<div class="card hide" id="box-app">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-app-back">‹</button>
+    <div class="grow">
+      <h2 class="page-title" id="app-title">Приложение</h2>
+      <div class="page-sub" id="app-sub"></div>
+    </div>
+    <span class="badge warn" id="app-badge"></span>
+  </div>
+  <div class="app-hero">
+    <div class="app-avatar" id="app-avatar">?</div>
+    <div class="grow">
+      <div class="app-name" id="app-name">—</div>
+      <div class="muted" id="app-pkg"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:10px">
+    <button class="btn ok sm" id="btn-launch">Открыть</button>
+    <button class="btn sm" id="btn-capture">Захват</button>
+  </div>
+  <button class="btn sec sm" id="btn-analyze" style="margin-bottom:10px">Анализ приложения</button>
+  <div class="app-quick" id="app-quick"></div>
+  <div class="bar hide" id="app-bar"><i id="app-bar-fill" style="width:0%"></i></div>
+  <div class="prog-line hide" id="app-progress"></div>
+  <div class="dur-line">
+    <span class="muted">Длительность</span>
+    <select id="dur">
+      <option value="60">1 минута</option>
+      <option value="300" selected>5 минут</option>
+      <option value="0">До остановки</option>
+    </select>
+  </div>
+  <div class="muted" style="margin:8px 0 12px">Нажмите «Захват», затем откройте приложение и пользуйтесь им как обычно. Через 1–5 минут отметьте домены и нажмите «Сохранить в фильтры».</div>
+  <div class="section-head">
+    <div><div class="section-title">Компоненты</div><div class="muted" id="comp-hint"></div></div>
+    <button class="btn sec sm" id="btn-comp" style="width:auto;padding:8px 12px">Открыть</button>
+  </div>
+</div>
+
+<div class="card hide" id="box-comps">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-comps-back">‹</button>
+    <div class="grow"><h2 class="page-title" id="comps-title">Компоненты</h2><div class="page-sub" id="comp-page-hint"></div></div>
+  </div>
+  <div id="comps"><div class="center muted" style="padding:18px">Читаем…</div></div>
+</div>
+
+<div class="card hide" id="box-work">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-work-back">‹</button>
+    <div class="grow"><h2 class="page-title" id="wk-title">Захват трафика…</h2><div class="page-sub" id="wk-app"></div></div>
+  </div>
+  <div class="center" style="padding:6px 0 2px">
+    <div class="spin"></div>
+    <div class="muted" id="wk-msg">Подготовка…</div>
+    <div class="muted" id="wk-time" style="margin-top:5px"></div>
+    <div class="bar"><i id="wk-bar"></i></div>
+  </div>
+  <div class="grid2">
+    <button class="btn sec sm" id="btn-work-launch">Открыть приложение</button>
+    <button class="btn warn sm" id="btn-stop">Остановить</button>
+  </div>
+</div>
+
+<div class="card hide" id="box-report">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-report-back">‹</button>
+    <div class="grow">
+      <h2 class="page-title" id="rp-name">Отчёт</h2>
+      <div class="page-sub" id="rp-meta"></div>
+    </div>
+    <span class="badge warn" id="rp-count">0</span>
+  </div>
+  <div id="rp-sdk" style="margin-top:6px"></div>
+  <div id="rp-note" class="muted" style="margin-top:6px"></div>
+</div>
+
+<div class="card hide" id="box-final">
+  <div class="seg" id="mode-seg">
+    <button class="seg-btn active" data-mode="block">Блокировать выбранное</button>
+    <button class="seg-btn" data-mode="allow">Разрешить только выбранное</button>
+  </div>
+  <div id="mode-note" class="muted" style="margin-bottom:10px">Отметьте соединения галочками, затем нажмите «Сохранить в фильтры». Правила останутся включёнными после закрытия этого окна.</div>
+  <div class="grid2" style="margin-bottom:10px">
+    <button class="btn ok" id="btn-apply">Сохранить в фильтры</button>
+    <button class="btn sec" id="btn-verify">Проверить блокировку</button>
+  </div>
+  <div class="grid2">
+    <button class="btn sec sm" id="btn-recapture">Назад к списку</button>
+    <button class="btn sec sm" id="btn-final-launch">Открыть приложение</button>
+  </div>
+  <div id="apply-msg" class="muted" style="margin-top:10px"></div>
+</div>
+
+<div class="card hide" id="box-hosts">
+  <div class="section-head">
+    <div><div class="section-title">Сетевая активность</div><div class="muted" id="hosts-hint"></div></div>
+    <button class="btn sec sm" id="btn-ad-domains" style="width:auto;padding:8px 12px">Только реклама</button>
+  </div>
+  <div id="hosts"></div>
+</div>
+
+<div class="card hide" id="box-rules">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-rules-back">‹</button>
+    <div class="grow"><h2 class="page-title">Активные фильтры</h2><div class="page-sub" id="rules-note"></div></div>
+    <button class="btn danger sm" id="btn-reset-all" style="width:auto;padding:8px 12px">Сбросить</button>
+  </div>
+  <div id="rules-list" class="muted">Загрузка…</div>
+</div>
+
+<div class="card hide" id="box-procs">
+  <div class="page-head">
+    <button class="iconbtn" id="btn-procs-back">‹</button>
+    <div class="grow"><h2 class="page-title">Процессы</h2><div class="page-sub" id="proc-load">Сканируем соединения…</div></div>
+    <button class="iconbtn" id="btn-proc-manage" title="Панель приложения">⚙️</button>
+    <span class="badge" id="proc-count">0</span>
+  </div>
+  <div id="proc-cards" class="proc-cards"></div>
+  <div id="proc-start" class="center" style="padding:18px 12px">
+    <div class="muted" style="line-height:1.5">Сбор процессов и соединений запускается вручную, чтобы экран открывался мгновенно.</div>
+    <button class="btn sm" id="btn-proc-analyze" style="max-width:230px;margin:12px auto 0">Анализ процессов</button>
+  </div>
+  <div class="bar hide" id="proc-bar"><i id="proc-bar-fill" style="width:0%"></i></div>
+  <div class="prog-line hide" id="proc-progress"></div>
+  <div id="proc-head" class="proc-head hide"></div>
+  <div id="proc-conns" class="proc-conns"><div class="proc-empty">Нажмите «Анализ процессов».</div></div>
+  <div id="proc-meta" class="muted" style="margin-top:6px"></div>
+</div>
+
+<div id="input-modal" class="hide">
+  <div class="box">
+    <div class="msg" id="input-title"></div>
+    <input type="text" id="input-value" autocomplete="off" spellcheck="false">
+    <div class="muted" id="input-note" style="margin:8px 0 14px"></div>
+    <div class="grid2">
+      <button class="btn sec" id="input-cancel">Отмена</button>
+      <button class="btn" id="input-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="hide">
+  <div class="box">
+    <div class="msg" id="modal-msg"></div>
+    <div class="grid2">
+      <button class="btn sec" id="modal-cancel">Закрыть</button>
+      <button class="btn" id="modal-ok">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<div id="panel-modal" class="hide">
+  <div class="pbox">
+    <div class="phead">
+      <div class="ptitle" id="panel-title"></div>
+      <button class="pclose" id="panel-close">✕</button>
+    </div>
+    <div class="pbody" id="panel-body"></div>
+  </div>
+</div>
+
+<script>
+var BASE = "/data/adb/modules/appnet_guard/backend";
+var PY = BASE + "/py";
+var WORK = "/data/appnet.guard";
+
+var EXEC_MODE = null;
+var apps = [], filtered = [], sel = null, report = null;
+var shownPage = 40, PAGE = 40;
+var poll = null, tick = null, lastBlocked = [];
+var applyMode = "block", lastMode = "block", stopBusy = false;
+var hostOverrides = {};
+var procApps = [], procSel = null, procPoll = null, procBusy = false, procLoadTimer = null, procStartedAt = 0;
+var procShots = {}, procShotBusy = {}, procSeen = {}, procBlocked = {}, procBlockedDomains = {};
+var lastProcSel = null, appFromProcs = false;
+var panelHistory = false, panelPopSkip = false;
+var procBlockedLoaded = false;
+
+function $(id){ return document.getElementById(id); }
+function shq(s){ return "'" + String(s==null?"":s).replace(/'/g, "'\\''") + "'"; }
+function pushScreen(name){ try { history.pushState({screen:name}, ""); } catch (e) {} }
+window.addEventListener("popstate", function(){
+  if (!$("input-modal").classList.contains("hide")) { $("input-cancel").click(); return; }
+  if (!$("modal").classList.contains("hide")) {
+    var c = $("modal-cancel");
+    if (c && !c.classList.contains("hide")) c.click(); else $("modal-ok").click();
+    return;
+  }
+  // «Назад» закрывает нижнюю панель (CPU, инструменты и т.п.).
+  if (panelPopSkip) { panelPopSkip = false; return; }
+  if (!$("panel-modal").classList.contains("hide")) { closePanel(true); return; }
+  if (!$("box-procs").classList.contains("hide")) { hideProcs(); return; }
+  if (!$("box-rules").classList.contains("hide")) { hideRules(); return; }
+  if (!$("box-comps").classList.contains("hide")) { hideComponents(); return; }
+  if (!$("box-report").classList.contains("hide") || !$("box-hosts").classList.contains("hide") || !$("box-work").classList.contains("hide")) { only("box-app"); return; }
+  if (!$("box-app").classList.contains("hide")) { backFromApp(); return; }
+  if (!$("box-apps").classList.contains("hide")) { home(); return; }
+});
+
+/* ---------- доступ к KSU API ----------
+   Точный контракт KSUWebUI (io.github.a13e300.ksuwebui, WebViewInterface.kt):
+     ksu.exec(cmd)                         -> синхронно возвращает stdout (String)
+     ksu.exec(cmd, callbackName)           -> callback вызывается как callbackName(code, stdout, stderr)
+     ksu.exec(cmd, optionsJSON, callbackName) -> то же, но с опциями
+   callback передаётся СТРОКОЙ-ИМЕНЕМ глобальной функции, а не объектом/функцией.
+*/
+var CB_SEQ = 0;
+
+function bridge(){
+  if (window.ksu && typeof window.ksu.exec === "function") return window.ksu;
+  if (window.ksud && typeof window.ksud.exec === "function") return window.ksud;
+  return null;
+}
+function waitForKsu(timeout){
+  return new Promise(function(resolve){
+    var t0 = Date.now();
+    (function loop(){
+      if (bridge()) return resolve(true);
+      if (Date.now() - t0 > timeout) return resolve(false);
+      setTimeout(loop, 100);
+    })();
+  });
+}
+function mkResult(code, out, err){
+  return { code: (code === undefined || code === null ? 0 : code), out: out || "", err: err || "" };
+}
+
+/* Режим native: exec(cmd, "{}", имя_колбэка) */
+function runNative(cmd, timeoutMs){
+  return new Promise(function(resolve){
+    var k = bridge();
+    var name = "__apg_cb_" + (++CB_SEQ);
+    var done = false;
+    function fin(r){ if (done) return; done = true; try { delete window[name]; } catch(e) {} resolve(r); }
+    window[name] = function(code, out, err){ fin(mkResult(code, out, err)); };
+    try { k.exec(cmd, "{}", name); }
+    catch (e) { fin(null); return; }
+    setTimeout(function(){ fin(null); }, timeoutMs || 90000);
+  });
+}
+/* Режим sync: exec(cmd) возвращает строку */
+function runSync(cmd){
+  return new Promise(function(resolve){
+    var k = bridge();
+    try {
+      var r = k.exec(cmd);
+      if (r && typeof r.then === "function") { r.then(function(v){ resolve(mkResult(0, v, "")); }).catch(function(e){ resolve(mkResult(-1, "", String(e))); }); return; }
+      resolve(mkResult(0, r, ""));
+    } catch (e) { resolve(mkResult(-1, "", String(e))); }
+  });
+}
+/* Режим cbFn: на случай форков с колбэком-функцией */
+function runCbFn(cmd, withOpts){
+  return new Promise(function(resolve){
+    var k = bridge();
+    var done = false;
+    function cb(a, b, c){ if (done) return; done = true; resolve(mkResult(a, b, c)); }
+    try {
+      if (withOpts) k.exec(cmd, {}, cb); else k.exec(cmd, cb);
+    } catch (e) { if (!done){ done = true; resolve(null); } }
+    setTimeout(function(){ if (!done){ done = true; resolve(null); } }, 5000);
+  });
+}
+
+async function detectApi(){
+  if (!(await waitForKsu(4000))) return false;
+  var r = await runNative("echo __ok__", 3000);
+  if (r && (r.out || "").indexOf("__ok__") >= 0){ EXEC_MODE = "native"; return true; }
+  r = await runSync("echo __ok__");
+  if (r && (r.out || "").indexOf("__ok__") >= 0){ EXEC_MODE = "sync"; return true; }
+  r = await runCbFn("echo __ok__", true);
+  if (r && (r.out || "").indexOf("__ok__") >= 0){ EXEC_MODE = "cb3"; return true; }
+  r = await runCbFn("echo __ok__", false);
+  if (r && (r.out || "").indexOf("__ok__") >= 0){ EXEC_MODE = "cb2"; return true; }
+  return false;
+}
+
+function exec(cmd){
+  if (EXEC_MODE === "sync") return runSync(cmd);
+  if (EXEC_MODE === "cb3") return runCbFn(cmd, true).then(function(r){ return r || mkResult(-1, "", "Таймаут команды"); });
+  if (EXEC_MODE === "cb2") return runCbFn(cmd, false).then(function(r){ return r || mkResult(-1, "", "Таймаут команды"); });
+  if (EXEC_MODE === "native") return runNative(cmd, 90000).then(function(r){ return r || mkResult(-1, "", "Таймаут команды"); });
+  // режим ещё не определён — пробуем native
+  return runNative(cmd, 90000).then(function(r){ return r || mkResult(-1, "", "Нет ответа от KSU"); });
+}
+
+/* ---------- утилиты ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+var toastTimer = null, tapPoint = null, tapTime = 0;
+document.addEventListener("click", function(e){
+  if (e && typeof e.clientX === "number") { tapPoint = {x:e.clientX, y:e.clientY}; tapTime = Date.now(); }
+}, true);
+function toast(text, isErr){
+  if (!text) return;
+  var t = $("toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.setAttribute("role", "status");
+    document.body.appendChild(t);
+  }
+  t.textContent = text;
+  t.className = "toast show" + (isErr ? " err" : "");
+  t.style.visibility = "hidden";
+  t.style.left = "0px"; t.style.top = "0px";
+  var w = t.offsetWidth || 240, h = t.offsetHeight || 40;
+  var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+  var x, y;
+  if (tapPoint && Date.now() - tapTime < 20000) {
+    x = tapPoint.x; y = tapPoint.y - h - 14;
+    if (y < 12) y = tapPoint.y + 20;
+  } else {
+    x = vw / 2; y = vh * 0.12;
+  }
+  x = Math.max(10, Math.min(vw - w - 10, x - w / 2));
+  y = Math.max(10, Math.min(vh - h - 10, y));
+  t.style.left = x + "px"; t.style.top = y + "px"; t.style.visibility = "visible";
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+}
+function setStatus(text, isErr){
+  var el=$("status");
+  if (el) { el.textContent = text || ""; el.className = isErr ? "err" : ""; }
+  toast(text, isErr);
+}
+var moduleEnabled = true, modBusy = false, huntBusy = false;
+function applyTheme(t){
+  t = t === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  document.body.setAttribute("data-theme", t);
+  var b = $("btn-theme");
+  if (b) {
+    b.textContent = t === "dark" ? "🌙" : "☀️";
+    b.title = t === "dark" ? "Дневная тема" : "Ночная тема";
+    b.setAttribute("aria-label", b.title);
+  }
+}
+function toggleTheme(){
+  var cur = document.body.getAttribute("data-theme") || "light";
+  var next = cur === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("apg-theme", next); } catch (e) {}
+  toast(next === "dark" ? "Ночная тема" : "Дневная тема");
+}
+function setModuleUI(on){
+  moduleEnabled = on;
+  var cb = $("mod-enabled"); if (cb) cb.checked = on;
+  var l = $("mod-label");
+  if (l) { l.textContent = on ? "Модуль включён" : "Модуль выключен"; l.className = "switch-label " + (on ? "on" : "off"); }
+  var t = $("tile-hunt"); if (t) t.classList.toggle("disabled", !on);
+}
+async function refreshModuleState(){
+  var r = await exec(PY + " " + BASE + "/apply_rules.py status");
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if (d && typeof d.enabled === "boolean") setModuleUI(d.enabled);
+  refreshVersion();
+}
+async function refreshVersion(){
+  try {
+    var r = await exec("grep -m1 '^version=' " + BASE.replace(/\/backend$/, "") + "/module.prop");
+    var v = String(r.out || "").trim().replace(/^version=/, "");
+    if (v) { var el = $("ver"); if (el) el.textContent = v; }
+  } catch (e) {}
+}
+function requireModule(){
+  if (!moduleEnabled) { modal("Модуль выключен. Включите его переключателем справа вверху."); return false; }
+  return true;
+}
+async function toggleModule(on){
+  if (modBusy) return;
+  modBusy = true;
+  var cb = $("mod-enabled"); if (cb) cb.disabled = true;
+  setStatus(on ? "Включаем модуль…" : "Выключаем модуль…");
+  try {
+    if (!on) {
+      await exec("am stop-service -n io.appnet.guard.hunter/.HunterService");
+      await exec("am force-stop io.appnet.guard.hunter");
+    }
+    var r = await exec(PY + " " + BASE + "/apply_rules.py " + (on ? "resume" : "suspend"));
+    var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+    if (!d || !d.ok) {
+      setModuleUI(!on);
+      setStatus("Ошибка: " + ((r.err || r.out) || "нет ответа"), true);
+      return;
+    }
+    setModuleUI(on);
+    setStatus(on ? "Модуль включён. Правила восстановлены." : "Модуль выключен. Правила сохранены, но не применяются.");
+    refreshRulesCount();
+    refreshProcsCount();
+    if (!$("box-rules").classList.contains("hide")) loadRules();
+  } finally {
+    modBusy = false;
+    if (cb) cb.disabled = false;
+  }
+}
+function diag(text){ var d=$("diag"); d.classList.remove("hide"); d.textContent=text; }
+function modal(msg, confirmMode){
+  return new Promise(function(resolve){
+    $("input-modal").classList.add("hide");
+    $("modal-msg").textContent = msg;
+    var ok=$("modal-ok"), cancel=$("modal-cancel");
+    $("modal").classList.remove("hide");
+    ok.className = "btn";
+    cancel.className = "btn sec";
+    cancel.classList.toggle("hide", !confirmMode);
+    ok.textContent = confirmMode ? "Подтвердить" : "Понятно";
+    cancel.textContent = "Закрыть";
+    ok.onclick=function(){ $("modal").classList.add("hide"); resolve(true); };
+    cancel.onclick=function(){ $("modal").classList.add("hide"); resolve(false); };
+  });
+}
+/* Подтверждение действия: слева — действие (акцентное), справа — отмена.
+   Используется там, где кнопка «Подтвердить» была бы непонятной. */
+function modalSwap(msg, yesText, noText){
+  return new Promise(function(resolve){
+    $("input-modal").classList.add("hide");
+    $("modal-msg").textContent = msg;
+    var ok=$("modal-ok"), cancel=$("modal-cancel");
+    $("modal").classList.remove("hide");
+    cancel.classList.remove("hide");
+    cancel.className = "btn danger";
+    cancel.textContent = yesText;
+    ok.className = "btn sec";
+    ok.textContent = noText || "Отмена";
+    ok.onclick=function(){ $("modal").classList.add("hide"); resolve(false); };
+    cancel.onclick=function(){ $("modal").classList.add("hide"); resolve(true); };
+  });
+}
+function inputModal(title, value, note){
+  return new Promise(function(resolve){
+    $("modal").classList.add("hide");
+    $("input-title").textContent = title;
+    $("input-note").textContent = note || "";
+    var inp = $("input-value");
+    inp.value = value || "";
+    $("input-modal").classList.remove("hide");
+    setTimeout(function(){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 50);
+    function done(v){
+      $("input-modal").classList.add("hide");
+      $("input-ok").onclick = null;
+      $("input-cancel").onclick = null;
+      inp.onkeydown = null;
+      resolve(v);
+    }
+    $("input-ok").onclick = function(){ var v = inp.value.trim(); done(v.length ? v : null); };
+    $("input-cancel").onclick = function(){ done(null); };
+    inp.onkeydown = function(e){
+      if (e.key === "Enter") { e.preventDefault(); $("input-ok").onclick(); }
+      else if (e.key === "Escape") { e.preventDefault(); done(null); }
+    };
+  });
+}
+function show(id, on){ $(id).classList.toggle("hide", !on); }
+var SCREENS = ["box-main","box-apps","box-app","box-work","box-report","box-hosts","box-final","box-rules","box-procs","box-comps"];
+function only(ids){
+  var keep = {}; (typeof ids === "string" ? [ids] : ids).forEach(function(x){ keep[x]=1; });
+  SCREENS.forEach(function(x){ show(x, !!keep[x]); });
+  document.body.classList.toggle("procs-mode", !!keep["box-procs"]);
+  var msw = $("mod-switch");
+  if (msw) msw.style.display = keep["box-main"] ? "" : "none";
+}
+function hideStatus(){ $("status").classList.add("hide"); }
+
+/* ---------- нижняя панель ---------- */
+var appInfoCache = {}, panelOpened = false;
+var appJobPoll = null, appJobToken = "", appJobPkg = "";
+var toolRunId = 0, toolPoll = null, toolHost = "", toolIps = [], toolMode = "ip";
+var cpuTimer = null, cpuFreq = 3000, cpuPaused = false;
+var cpuFilter = {uid:"", pid:"", q:"", minCpu:""};
+function openPanel(title, html){
+  // Любая новая панель заменяет предыдущую: гасим опрос CPU,
+  // чтобы он не продолжался «в фоне» под другой панелью.
+  if (cpuTimer) { clearInterval(cpuTimer); cpuTimer = null; }
+  panelOpened = true;
+  $("panel-title").textContent = title || "";
+  $("panel-body").innerHTML = html || "";
+  $("panel-modal").classList.remove("hide");
+  var b = $("panel-body"); if (b) b.scrollTop = 0;
+  if (!panelHistory) { panelHistory = true; pushScreen("panel"); }
+}
+/* visible=false — закрыть изнутри обработчика «назад»: запись истории уже снята. */
+function closePanel(fromBack){
+  panelOpened = false;
+  $("panel-modal").classList.add("hide");
+  $("panel-body").innerHTML = "";
+  if (cpuTimer) { clearInterval(cpuTimer); cpuTimer = null; }
+  if (toolPoll) { clearInterval(toolPoll); toolPoll = null; }
+  if (panelHistory) {
+    panelHistory = false;
+    if (!fromBack) {
+      panelPopSkip = true;
+      try { history.back(); } catch (e) { panelPopSkip = false; }
+    }
+  }
+}
+$("panel-close").addEventListener("click", closePanel);
+$("panel-modal").addEventListener("click", function(e){ if (e.target === this) closePanel(); });
+function panelNote(text){ return '<div class="pnote">' + text + '</div>'; }
+function kv(k, v){ return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v == null ? "—" : v) + '</span></div>'; }
+
+/* ---------- список приложений ---------- */
+var appMeta = {}, appsLoaded = false, metaBusy = false, metaTimer = null, metaGen = 0, metaPending = false;
+var appsMeta = {}, appsScanPoll = null, appsScanBusy = false, appsScanStamp = "";
+function appLabel(a){ if (a && a.name) return a.name; var m = appMeta[a.pkg]; return (m && m.label) ? m.label : (a && a.pkg) || ""; }
+function appIconHTML(a){
+  var m = appMeta[a.pkg];
+  if (m && m.icon) return '<img src="' + m.icon + '">';
+  return esc((appLabel(a) || "?").slice(0, 1));
+}
+async function loadMetaBatch(pkgs){
+  pkgs = (pkgs || []).filter(function(p){ return p && !appMeta[p]; });
+  if (!pkgs.length) return false;
+  var args = pkgs.map(function(p){ return shq(p); }).join(" ");
+  var r = await exec(PY + " " + BASE + "/procs.py meta " + args);
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if (!d || !d.ok || !d.apps) return false;
+  Object.keys(d.apps).forEach(function(pkg){
+    var m = d.apps[pkg] || {};
+    appMeta[pkg] = { label: m.label || "", icon: m.icon || "" };
+  });
+  pkgs.forEach(function(pkg){ if (!appMeta[pkg]) appMeta[pkg] = { label: "", icon: "" }; });
+  apps.forEach(function(a){ if (appMeta[a.pkg] && appMeta[a.pkg].label) a.name = appMeta[a.pkg].label; });
+  procApps.forEach(function(a){ if (appMeta[a.pkg] && appMeta[a.pkg].label) a.name = appMeta[a.pkg].label; });
+  return true;
+}
+function visibleMissingMeta(){
+  return filtered.slice(0, shownPage).map(function(a){ return a.pkg; }).filter(function(p){ return p && !appMeta[p]; });
+}
+async function loadVisibleMeta(){
+  if (metaBusy) { metaPending = true; return; }
+  if (appsMeta && appsMeta.scanning) return;
+  metaBusy = true;
+  try {
+    while (true) {
+      metaPending = false;
+      var gen = metaGen;
+      var changed = false;
+      while (gen === metaGen) {
+        var missing = visibleMissingMeta();
+        if (!missing.length) break;
+        var ok = await loadMetaBatch(missing.slice(0, 3));
+        if (gen !== metaGen) { metaPending = true; break; }
+        if (!ok) break;
+        changed = true;
+        renderList();
+      }
+      if (changed) {
+        if (sel && appMeta[sel.pkg]) {
+          $("app-name").textContent = appLabel(sel);
+          $("app-title").textContent = sel.title || "Приложение";
+          if (!$("box-app").classList.contains("hide")) setAppAvatar(sel);
+        }
+        if (!$("box-procs").classList.contains("hide")) renderProcCards();
+      }
+      if (!metaPending && gen === metaGen) break;
+    }
+  } finally {
+    metaBusy = false;
+  }
+}
+function scheduleVisibleMeta(){
+  if (metaTimer) clearTimeout(metaTimer);
+  metaTimer = setTimeout(loadVisibleMeta, 180);
+}
+async function loadApps(force){
+  stopAppsPoll();
+  var mode = force ? "refresh" : "state";
+  var r = await exec(PY + " " + BASE + "/get_apps.py " + mode);
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if (!d || !d.ok) {
+    diag("Команда: get_apps.py " + mode + "\nКод: " + r.code + "\nОшибка: " + (r.err || "—") + "\nВывод: " + (r.out || "—").slice(0,400));
+    setStatus("Не удалось получить список приложений", true);
+    if (!apps.length) $("list").innerHTML = '<div class="center muted" style="padding:24px">Список пуст. Нажмите «Обновить список».</div>';
+    return false;
+  }
+  appsScanStamp = "";
+  applyAppsData(d);
+  if (d.meta && d.meta.scanning) startAppsPoll();
+  if (force) toast("Обновление списка запущено в фоне");
+  return true;
+}
+function applyAppsData(d){
+  apps = d.apps || [];
+  appsLoaded = true;
+  appsMeta = d.meta || {};
+  shownPage = Math.max(shownPage, PAGE);
+  applyFilter();
+  var ac = $("apps-count"); if (ac) ac.textContent = apps.length;
+  var tc = $("tile-apps-count"); if (tc) tc.textContent = apps.length;
+}
+function updateAppsHint(){
+  var ah = $("apps-hint");
+  if (!ah) return;
+  var m = appsMeta || {};
+  if (m.scanning) {
+    ah.textContent = "Сканируем в фоне · найдено " + apps.length +
+      (m.total ? " из " + m.total : "") + " · названий " + (m.labeled || 0);
+  } else if (filtered.length !== apps.length) {
+    ah.textContent = filtered.length + " из " + apps.length;
+  } else {
+    var extra = "";
+    if (m.age > 0) {
+      var days = Math.floor(m.age / 86400);
+      extra = days > 0 ? " · обновлено " + days + " дн. назад" : " · обновлено сегодня";
+    }
+    ah.textContent = "Всего: " + apps.length + extra;
+  }
+}
+function stopAppsPoll(){
+  if (appsScanPoll) { clearInterval(appsScanPoll); appsScanPoll = null; }
+}
+function startAppsPoll(){
+  if (appsScanPoll) return;
+  appsScanPoll = setInterval(pollApps, 1600);
+}
+async function pollApps(){
+  if (appsScanBusy) return;
+  if ($("box-apps").classList.contains("hide")) { stopAppsPoll(); return; }
+  appsScanBusy = true;
+  try {
+    var r = await exec(PY + " " + BASE + "/get_apps.py state");
+    var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+    if (!d || !d.ok) return;
+    var m = d.meta || {};
+    var sig = [(d.apps || []).length, m.progress, m.labeled, m.scanning, m.ts].join("|");
+    if (sig === appsScanStamp) return;
+    appsScanStamp = sig;
+    applyAppsData(d);
+    if (!m.scanning) stopAppsPoll();
+  } finally {
+    appsScanBusy = false;
+  }
+}
+function applyFilter(){
+  var q = ($("q").value || "").toLowerCase().trim();
+  filtered = q ? apps.filter(function(a){ var nm=appLabel(a).toLowerCase(); return nm.indexOf(q)>=0 || (a.pkg||"").toLowerCase().indexOf(q)>=0; }) : apps;
+  renderList();
+  scheduleVisibleMeta();
+}
+function renderList(){
+  var c=$("list"), slice=filtered.slice(0, shownPage);
+  var keep = c.scrollTop;
+  if (!filtered.length){
+    c.innerHTML='<div class="center muted" style="padding:24px">' +
+      (appsMeta && appsMeta.scanning ? 'Ищем приложения…' : 'Ничего не найдено') + '</div>';
+    show("btn-more",false);
+    updateAppsHint();
+    return;
+  }
+  c.innerHTML = slice.map(function(a){
+    var act = (sel && sel.pkg===a.pkg) ? " active" : "";
+    var tags = (a.system?'<span class="tag">системное</span>':'') + (a.shared?'<span class="tag sh">общий UID</span>':'');
+    return '<div class="app'+act+'" data-pkg="'+esc(a.pkg)+'"><div class="app-ico">' + appIconHTML(a) + '</div><div class="grow"><div class="nm">'+esc(appLabel(a))+tags+'</div><div class="pk">'+esc(a.pkg)+' · UID '+esc(a.uid)+'</div></div><span class="muted">›</span></div>';
+  }).join("");
+  Array.prototype.forEach.call(c.querySelectorAll(".app"), function(el){
+    el.onclick=function(){ pick(el.getAttribute("data-pkg")); };
+  });
+  c.scrollTop = keep;
+  var ac = $("apps-count"); if (ac) ac.textContent = apps.length;
+  updateAppsHint();
+  show("btn-more", filtered.length > shownPage);
+}
+function setAppAvatar(a){
+  var el = $("app-avatar");
+  if (!el || !a) return;
+  var m = appMeta[a.pkg];
+  if (m && m.icon) {
+    el.innerHTML = '<img src="' + m.icon + '">';
+  } else {
+    el.textContent = (appLabel(a) || "?").slice(0,1);
+  }
+}
+async function showApps(){
+  stopTimers();
+  only("box-apps"); hideStatus();
+  pushScreen("apps");
+  window.scrollTo(0,0);
+  if (!appsLoaded) {
+    $("apps-hint").textContent = "Готовим список в фоне…";
+    $("list").innerHTML = '<div class="center muted" style="padding:24px">Список загружается в фоне…</div>';
+  } else {
+    renderList();
+    scheduleVisibleMeta();
+  }
+  await loadApps(false);
+}
+function pick(pkg){
+  var a = apps.filter(function(x){ return x.pkg===pkg; })[0] || null;
+  if (a) showAppPanel(a, false);
+}
+function showAppPanel(a, viaProcs){
+  if (!a) return;
+  sel = a;
+  appFromProcs = !!viaProcs;
+  resetComponents();
+  if (!viaProcs) renderList();
+  only("box-app"); hideStatus();
+  closePanel();
+  $("app-title").textContent = "Приложение";
+  $("app-sub").textContent = "UID " + a.uid + (a.shared ? " · общий UID" : "");
+  $("app-name").textContent = appLabel(a);
+  $("app-pkg").textContent = a.pkg + " · UID " + a.uid;
+  $("app-badge").textContent = a.shared ? "общий UID" : "готово";
+  $("app-badge").className = "badge " + (a.shared ? "warn" : "good");
+  setAppAvatar(a);
+  $("app-quick").innerHTML = '<span>Нажмите «Анализ приложения»</span>';
+  hideAppProgress();
+  pushScreen("app");
+  window.scrollTo(0,0);
+}
+function hideAppProgress(){
+  var bar = $("app-bar"), pr = $("app-progress");
+  if (bar) bar.classList.add("hide");
+  if (pr) { pr.classList.add("hide"); pr.textContent = ""; }
+}
+function setAppProgress(d){
+  var bar = $("app-bar"), fill = $("app-bar-fill"), pr = $("app-progress");
+  if (!bar || !fill || !pr) return;
+  var pct = Math.max(0, Math.min(100, parseInt(d.percent || 0, 10) || 0));
+  bar.classList.remove("hide");
+  fill.style.width = pct + "%";
+  pr.classList.remove("hide");
+  var eta = d.eta == null ? "…" : (d.eta + " с");
+  pr.textContent = (d.stage || "Анализ") + " · " + pct + "% · шаг " +
+    (d.done_steps || 0) + "/" + (d.total_steps || 0) + " · осталось ~" + eta;
+}
+function riskWord(level){
+  if (level === "высокий") return "много";
+  if (level === "средний") return "умеренно";
+  if (level === "низкий") return "мало";
+  return "нет данных";
+}
+function renderAppQuick(d){
+  var q = $("app-quick");
+  if (!q || !d) return;
+  var risk = d.risk || {};
+  var rc = risk.level === "высокий" ? "high" : (risk.level === "средний" ? "mid" : "low");
+  q.innerHTML =
+    '<span>v' + esc(d.version || "?") + '</span>' +
+    '<span>SDK ' + esc(d.target_sdk || "?") + '</span>' +
+    '<span>трекеров: ' + ((d.trackers || []).length) + '</span>' +
+    '<span>разрешений: ' + ((d.permissions || []).length) + '</span>' +
+    '<span>компонентов: ' + ((d.components && d.components.total) || 0) + '</span>' +
+    '<span class="risk ' + rc + '">слежка и доступы: ' + esc(riskWord(risk.level)) + '</span>';
+}
+async function startAppJob(force){
+  if (!sel) return;
+  if (appJobPoll) { clearInterval(appJobPoll); appJobPoll = null; }
+  var pkg = sel.pkg;
+  var token = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
+  appJobToken = token; appJobPkg = pkg;
+  $("app-quick").innerHTML = '<span>Анализ…</span>';
+  setAppProgress({percent: 0, stage: "Запуск", done_steps: 0, total_steps: 4, eta: null});
+  var cmd = PY + " " + BASE + "/appinfo.py job " + shq(pkg) + " " + shq(token);
+  await exec("nohup " + cmd + " >" + WORK + "/appinfo.log 2>&1 &");
+  appJobPoll = setInterval(async function(){
+    if (appJobToken !== token || appJobPkg !== pkg) { clearInterval(appJobPoll); appJobPoll = null; return; }
+    var r = await exec("cat " + WORK + "/appinfo.state.json 2>/dev/null");
+    var d = null; try { d = JSON.parse(r.out || "null"); } catch (e) {}
+    if (!d || d.token !== token) return;
+    setAppProgress(d);
+    if (d.data) renderAppQuick(d.data);
+    if (d.done) {
+      clearInterval(appJobPoll); appJobPoll = null;
+      hideAppProgress();
+      if (!d.ok) { toast(d.error || "Анализ не удался", true); $("app-quick").innerHTML = '<span>Анализ недоступен</span>'; return; }
+      renderAppQuick(d.data);
+      openAppAnalysisPanel(d.data, Math.round(d.elapsed || 0));
+    }
+  }, 800);
+}
+function openAppAnalysisPanel(d, elapsed){
+  if (!sel) return;
+  var pkg = sel.pkg;
+  if (!d || !d.ok) {
+    openPanel("Анализ · " + (appLabel(sel) || pkg), panelNote("Не удалось: " + esc((d && d.error) || "нет данных")) + '<button class="btn sec sm" id="an-retry">Повторить</button>');
+    $("an-retry").onclick = function(){ startAppJob(true); };
+    return;
+  }
+  var risk = d.risk || {}, rc = risk.level === "высокий" ? "high" : (risk.level === "средний" ? "mid" : "low");
+  var reasons = (risk.reasons || []).filter(Boolean);
+  // Build progress info display
+  var totalConns = (d.network && d.network.hosts) || 0;
+  var totalTrackers = (d.trackers && d.trackers.length) || 0;
+  var totalComps = (d.components && d.components.total) || 0;
+  var h = "";
+  h += '<div class="chiprow">' +
+    '<span class="risk ' + rc + '">слежка и доступы: ' + esc(riskWord(risk.level)) + ' · ' + (risk.score || 0) + '/100</span>' +
+    '<span>UID ' + esc(d.uid || "?") + '</span>' +
+    (d.components && d.components.process_running ? '<span>процесс запущен</span>' : '<span>процесс не запущен</span>') +
+    '</div>';
+  h += '<div class="pnote">Оценка 0–100 складывается из известных трекеров, опасных разрешений и экспортированных компонентов: 0–29 — мало, 30–59 — умеренно, 60 и больше — много. Это не вердикт «вирус», а сколько данных приложение может собрать.</div>';
+  if (reasons.length) h += '<div class="pnote">Из чего сложилось: ' + esc(reasons.join(" · ")) + '</div>';
+  h += '<div class="section-title" style="margin:8px 0 4px">Идентификация</div>';
+  h += kv("Пакет", d.pkg) + kv("Версия", (d.version || "?") + (d.version_code ? " (" + d.version_code + ")" : "")) +
+       kv("SDK", "min " + (d.min_sdk || "?") + " · target " + (d.target_sdk || "?")) +
+       kv("Установлено", d.first_install) + kv("Обновлено", d.last_update) +
+       kv("Установщик", d.installer) + kv("Data dir", d.data_dir);
+  h += '<div class="section-title" style="margin:12px 0 4px">Сеть</div>';
+  h += kv("Хостов в скане", totalConns) +
+       kv("Обращений", (d.network && d.network.connections) || 0);
+  // Show partial network info immediately
+  if (d.network && d.network.hosts) {
+    var adCount = 0;
+    (d.network.hosts || []).forEach(function(h){ if (h && h.recommendation === "Можно блокировать") adCount++; });
+    h += '<div class="pnote">Возможных к блокированию хостов: ' + adCount + ' из ' + totalConns;
+  }
+  h += '<div class="section-title" style="margin:12px 0 4px">Трекеры и SDK</div>';
+  h += (d.trackers && d.trackers.length)
+    ? '<div class="sdk">' + d.trackers.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join("") + '</div>'
+    : panelNote("Явных трекеров в APK не найдено.");
+  if (totalTrackers > 0) {
+    h += '<div class="pnote">Треков найдено: ' + totalTrackers;
+  }
+  h += '<div class="section-title" style="margin:12px 0 4px">Опасные разрешения</div>';
+  h += (d.dangerous && d.dangerous.length)
+    ? d.dangerous.map(function(p){ return '<div class="kv"><span class="k">' + esc(p.label) + '</span><span class="v">' + esc(p.permission) + '</span></div>'; }).join("")
+    : panelNote("Опасных разрешений не найдено.");
+  if (totalConns > 0) {
+    h += '<div class="pnote">Соединений в скане: ' + totalConns;
+  }
+  h += '<div class="section-title" style="margin:12px 0 4px">Компоненты</div>';
+  h += kv("Всего", totalComps) +
+       kv("Экспортировано", (d.components && d.components.exported) || 0) +
+       kv("С трекерами", (d.components && d.components.trackers) || 0);
+  if (d.components && d.components.running && d.components.running.length) {
+    h += '<details class="pkt" style="margin-top:6px"><summary>Активные компоненты: ' + d.components.running.length + '<span class="pk-meta">нажмите, чтобы раскрыть</span></summary><div class="pk-body">' +
+      d.components.running.map(function(c){ return '<div class="kv"><span class="k">' + esc(c.type) + '</span><span class="v">' + esc(c.short) + (c.tracker ? " · " + esc(c.tracker) : "") + '</span></div>'; }).join("") + '</div></details>';
+  }
+  if (d.components && d.components.exported_list && d.components.exported_list.length) {
+    h += '<details class="pkt" style="margin-top:6px"><summary>Экспортированные: ' + d.components.exported_list.length + '<span class="pk-meta">доступны другим приложениям</span></summary><div class="pk-body">' +
+      d.components.exported_list.map(function(c){ return '<div class="kv"><span class="k">' + esc(c.type) + '</span><span class="v">' + esc(c.short) + '</span></div>'; }).join("") + '</div></details>';
+  }
+  h += '<div class="section-title" style="margin:12px 0 4px">APK</div>';
+  h += kv("Размер", d.apk ? (d.apk.size ? (d.apk.size / 1048576).toFixed(1) + " МБ" : "?") : "?") +
+       kv("Частей APK", d.apk ? d.apk.split_count : "?") +
+       kv("ABI", d.apk && d.apk.abis && d.apk.abis.length ? d.apk.abis.join(", ") : "—") +
+       kv("SHA-256", d.apk && d.apk.sha256 ? d.apk.sha256.slice(0, 24) + "…" : "—") +
+       kv("Debuggable", d.debuggable ? "да" : "нет") +
+       kv("Allow backup", d.allow_backup ? "да" : "нет");
+  h += '<div class="grid2" style="margin-top:12px">' +
+    '<button class="btn sec sm" id="an-comps">Компоненты</button>' +
+    '<button class="btn sec sm" id="an-procs">Процессы</button>' +
+    '<button class="btn sec sm" id="an-capture">Захват</button>' +
+    '<button class="btn sec sm" id="an-refresh">Обновить</button></div>';
+  h += panelNote("Анализ статический (APK + dumpsys). Активные компоненты и соединения зависят от текущего состояния приложения.\n\nБыло обработано за " + elapsed + " с. Всего хостов: " + totalConns + ", трекеров: " + totalTrackers + ", компонентов: " + totalComps);
+  openPanel("Анализ · " + (d.label || appLabel(sel) || pkg), h);
+  $("an-comps").onclick = function(){ closePanel(); showComponents(); };
+  $("an-procs").onclick = function(){ closePanel(); showProcs(); };
+  $("an-capture").onclick = function(){ closePanel(); startCapture(); };
+  $("an-refresh").onclick = function(){ closePanel(); startAppJob(true); };
+}
+
+/* ---------- сетевые инструменты ---------- */
+function toolTarget(){
+  if (toolMode === "domain") return toolHost;
+  return (toolIps[0] || (isDomainName(toolHost) ? "" : toolHost));
+}
+function toolModeAvailable(mode){
+  return mode === "domain" ? !!toolHost : !!(toolIps[0] || toolHost);
+}
+function toolAllowed(tool){
+  if (toolMode === "domain") return true;
+  return !(tool === "whois" || tool === "dns");
+}
+function updateToolCur(){
+  var el = $("tool-cur");
+  if (el) el.textContent = toolTarget() || "—";
+}
+function renderToolModes(){
+  var wrap = $("tool-modes");
+  if (!wrap) return;
+  wrap.innerHTML =
+    '<button class="tool-btn' + (toolMode === "ip" ? " on" : "") + '" data-mode="ip"' + (toolModeAvailable("ip") ? "" : " disabled") + '>IP</button>' +
+    '<button class="tool-btn' + (toolMode === "domain" ? " on" : "") + '" data-mode="domain"' + (toolModeAvailable("domain") ? "" : " disabled") + '>Домен</button>';
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-mode]"), function(b){
+    b.onclick = function(){
+      var m = b.getAttribute("data-mode");
+      if (!toolModeAvailable(m)) return;
+      toolMode = m;
+      renderToolModes();
+      renderToolButtons();
+      updateToolCur();
+    };
+  });
+}
+function renderToolButtons(){
+  var wrap = $("panel-body");
+  if (!wrap) return;
+  Array.prototype.forEach.call(wrap.querySelectorAll(".tool-btn[data-tool]"), function(b){
+    var tool = b.getAttribute("data-tool");
+    var ok = toolAllowed(tool);
+    b.disabled = !ok;
+    b.title = ok ? "" : "Доступно только для домена";
+    if (!ok) b.classList.remove("on");
+  });
+}
+function openTools(host, ips){
+  host = String(host || "");
+  toolIps = (ips || []).slice();
+  if (host && !isDomainName(host) && toolIps.indexOf(host) < 0) toolIps.unshift(host);
+  toolHost = isDomainName(host) ? host : "";
+  toolMode = toolHost ? "domain" : "ip";
+  var h = '<div class="pnote">Цель: <b id="tool-cur"></b></div>' +
+    '<div class="tool-row" id="tool-modes" style="margin-bottom:8px"></div>' +
+    // Разделитель: выше — выбор области (IP/домен), ниже — проверки.
+    '<div class="tool-sep"></div>' +
+    '<div class="tool-row" id="tool-btns">' +
+    '<button class="tool-btn" data-tool="ping">Ping</button>' +
+    '<button class="tool-btn" data-tool="trace">Trace</button>' +
+    '<button class="tool-btn" data-tool="dns" data-q="A">DNS A</button>' +
+    '<button class="tool-btn" data-tool="dns" data-q="AAAA">DNS AAAA</button>' +
+    '<button class="tool-btn" data-tool="dns" data-q="MX">DNS MX</button>' +
+    '<button class="tool-btn" data-tool="dns" data-q="TXT">DNS TXT</button>' +
+    '<button class="tool-btn" data-tool="whois">Whois</button>' +
+    '<button class="tool-btn" data-tool="tls">TLS</button>' +
+    '</div><div id="tool-out"><div class="pnote">Выберите инструмент.</div></div>' +
+    panelNote("Ping и Trace проверяют доступность и маршрут. DNS и Whois работают только для домена. TLS — версию и сертификат.");
+  openPanel("Инструменты · " + (toolHost || toolIps[0] || host), h);
+  renderToolModes();
+  renderToolButtons();
+  updateToolCur();
+  var all = Array.prototype.slice.call($("panel-body").querySelectorAll(".tool-btn[data-tool]"));
+  all.forEach(function(b){
+    b.onclick = function(){
+      if (b.disabled) return;
+      all.forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      runTool(b.getAttribute("data-tool"), b.getAttribute("data-q"));
+    };
+  });
+}
+function openPackets(host, ips){
+  host = String(host || "");
+  toolIps = (ips || []).slice();
+  if (host && !isDomainName(host) && toolIps.indexOf(host) < 0) toolIps.unshift(host);
+  toolHost = isDomainName(host) ? host : "";
+  toolMode = toolHost ? "domain" : "ip";
+  var h = '<div class="pnote">Цель: <b>' + esc(toolHost || toolIps[0] || "—") + '</b></div>' +
+    '<div id="pkt-out"><div class="pnote">Запуск…</div></div>' +
+    '<div class="grid2" style="margin-top:8px"><button class="btn sec sm" id="pkt-again">Разобрать снова</button></div>';
+  openPanel("Пакеты · " + (toolHost || toolIps[0] || host), h);
+  $("pkt-again").onclick = function(){ runTool("packets", null, "pkt-out"); };
+  runTool("packets", null, "pkt-out");
+}
+async function runTool(tool, qtype, outId){
+  var out = $(outId || "tool-out");
+  if (!out) return;
+  var target = toolTarget();
+  if (!target) { out.innerHTML = '<div class="pnote">Нет цели для выбранного режима.</div>'; return; }
+  if (toolPoll) { clearInterval(toolPoll); toolPoll = null; }
+  var id = ++toolRunId;
+  var runTarget = target;
+  if (tool === "packets") {
+    var list = [target].concat(toolIps);
+    var uniq = [];
+    list.forEach(function(x){ x = String(x || "").trim(); if (x && uniq.indexOf(x) < 0) uniq.push(x); });
+    runTarget = uniq.join(",");
+  }
+  out.innerHTML = '<div class="chiprow"><span id="tool-state">Запуск…</span></div><pre class="out" id="tool-live"></pre>';
+  var cmd = PY + " " + BASE + "/tools.py stream " + shq(tool) + " " + shq(runTarget) + (tool === "dns" ? " " + shq(qtype || "A") : "");
+  await exec("nohup " + cmd + " >" + WORK + "/tool.log 2>&1 &");
+  toolPoll = setInterval(async function(){
+    if (id !== toolRunId) { clearInterval(toolPoll); toolPoll = null; return; }
+    var r = await exec("cat " + WORK + "/tool.out 2>/dev/null; echo __S__; cat " + WORK + "/tool.json 2>/dev/null");
+    if (id !== toolRunId) { clearInterval(toolPoll); toolPoll = null; return; }
+    var parts = String(r.out || "").split("__S__");
+    var text = parts[0] || "";
+    var st = null; try { st = JSON.parse(parts[1] || ""); } catch (e) {}
+    var live = $("tool-live");
+    if (live) { live.textContent = text; live.scrollTop = live.scrollHeight; }
+    var state = $("tool-state");
+    if (state) {
+      if (!st) state.textContent = "Запуск…";
+      else if (!st.done) state.textContent = "Выполняется · " + (st.lines || 0) + " строк · " + (st.elapsed || 0) + " с";
+      else state.textContent = (st.ok ? "Готово" : "Ошибка") + " · " + (st.lines || 0) + " строк · " + (st.elapsed || 0) + " с";
+    }
+    if (st && st.done) {
+      clearInterval(toolPoll); toolPoll = null;
+      if (tool === "packets" && st.packets) { renderPackets(out, st.packets); return; }
+      if (!st.ok) {
+        out.innerHTML = '<div class="chiprow"><span>Ошибка</span></div><div class="pnote">' +
+          esc(st.error || "Ошибка выполнения") + '</div>' + (text ? '<pre class="out">' + esc(text) + '</pre>' : '');
+      }
+    }
+  }, 700);
+}
+// render DNS records streaming
+function renderDNSStream(box, d){
+  if (!d.ok) { box.innerHTML = '<div class="pnote">' + esc(d.error || "Не удалось разобрать записи") + '</div>'; return; }
+  var h = '<div class="chiprow"><span>' + (d.count || 0) + ' записей</span></div>';
+  h += '<div class="section-title" style="margin:6px 0 4px">DNS записи (' + (d.records || []).length + ')</div>';
+  if (!d.records || !d.records.length) {
+    h += '<div class="pnote">DNS записи не найдены.</div>';
+  } else {
+    h += d.records.slice().reverse().map(function(r, i){
+      var typeName = r.type || "?";
+      var value = r.value || "?";
+      var ttl = r.ttl !== undefined ? r.ttl : "";
+      var line = typeName + " " + value + (ttl ? " · TTL " + ttl : "");
+      return '<div class="kv"><span class="k">' + esc(line) + '</span></div>';
+    }).join("");
+  }
+  box.innerHTML = h;
+}
+// render TLS certificates streaming
+function renderTLSStream(box, d){
+  if (!d.ok) { box.innerHTML = '<div class="pnote">' + esc(d.error || "Не удалось разобрать сертификаты") + '</div>'; return; }
+  var h = '<div class="chiprow"><span>' + (d.certs && d.certs.length || 0) + ' сертификатов</span></div>';
+  h += '<div class="section-title" style="margin:6px 0 4px">TLS сертификаты</div>';
+  if (!d.certs || !d.certs.length) {
+    h += '<div class="pnote">Сертификаты не найдены.</div>';
+  } else {
+    h += d.certs.slice().reverse().map(function(c, i){
+      var version = c.version || "?";
+      var sni = c.sni || "—";
+      var subject = c.subject || "—";
+      var issued = c.issued || "—";
+      var expires = c.expires || "—";
+      var body = '<div class="kv"><span class="k">Версия:</span> <span class="v">' + esc(version) + '</span></div>' +
+                 '<div class="kv"><span class="k">SNI:</span> <span class="v">' + esc(sni) + '</span></div>' +
+                 '<div class="kv"><span class="k">Subject:</span> <span class="v">' + esc(subject) + '</span></div>' +
+                 '<div class="kv"><span class="k">Выдан:</span> <span class="v">' + esc(issued) + '</span></div>' +
+                 '<div class="kv"><span class="k">Истекает:</span> <span class="v">' + esc(expires) + '</span></div>';
+      return '<div class="pkt"><summary>' + esc(c.sni || "—") + '</summary>' + body + '</div>';
+    }).join("");
+  }
+  box.innerHTML = h;
+}
+function renderPackets(box, d){
+  if (!d.ok) { box.innerHTML = '<div class="pnote">' + esc(d.error || "Не удалось разобрать пакеты") + '</div>'; return; }
+  var h = '<div class="chiprow"><span>' + d.count + ' пак.</span><span>окно ' + d.window + ' с</span>' +
+    (d.truncated ? '<span>показаны не все</span>' : '') + '</div>';
+  h += '<div class="section-title" style="margin:6px 0 4px">Автоматический разбор</div><ul class="ana-list">' +
+    (d.analysis || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+  if (d.hints && d.hints.length) {
+    h += '<details class="pkt"><summary>Подсказки<span class="pk-meta">что можно и нельзя увидеть</span></summary><div class="pk-body"><ul class="ana-list" style="margin:0">' +
+      d.hints.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div></details>';
+  }
+  h += '<div class="section-title" style="margin:10px 0 4px">Пакеты (' + (d.packets || []).length + ')</div>';
+  if (!(d.packets || []).length) {
+    h += '<div class="pnote">Свежих пакетов нет. Откройте приложение, затем повторите разбор.</div>';
+  } else {
+    h += d.packets.slice().reverse().map(function(p, i){
+      var dir = (p.dst && d.ips && d.ips.indexOf(p.dst) >= 0) ? "→" : "←";
+      var line = p.proto + " " + p.src + ":" + p.sport + " " + dir + " " + p.dst + ":" + p.dport;
+      var sub = p.size + " Б · payload " + p.payload_size + (p.flags ? " · " + p.flags : "") + (p.ttl != null ? " · TTL " + p.ttl : "");
+      var body = "";
+      if (p.tls) body += '<div class="kv"><span class="k">TLS</span><span class="v">' + esc((p.tls.sni || "?") + " · " + (p.tls.client_version || p.tls.record_version || "?")) + '</span></div>';
+      if (p.http) body += '<div class="kv"><span class="k">HTTP</span><span class="v">' + esc((p.http.method || "") + " " + (p.http.path || "") + " · " + (p.http.host || "")) + '</span></div>';
+      if (p.dns) body += '<div class="kv"><span class="k">DNS</span><span class="v">' + esc(p.dns.qname || "") + (p.dns.answers && p.dns.answers.length ? " → " + esc(p.dns.answers.join(", ")) : "") + '</span></div>';
+      if (p.quic) body += '<div class="kv"><span class="k">QUIC</span><span class="v">' + esc(p.quic.quic_version ? "версия " + p.quic.quic_version : "зашифровано") + '</span></div>';
+      if (p.preview) body += '<pre>' + esc(p.preview) + (p.hex ? "\n\nHEX: " + esc(p.hex) : "") + '</pre>';
+      if (p.hints && p.hints.length) body += '<div class="pnote">' + esc(p.hints.join(" · ")) + '</div>';
+      return '<details class="pkt"><summary>' + esc(line) + '<span class="pk-meta">' + esc(sub) + '</span></summary><div class="pk-body">' + (body || '<div class="pnote">Только заголовки, полезная нагрузка отсутствует.</div>') + '</div></details>';
+    }).join("");
+  }
+  box.innerHTML = h;
+}
+async function launchApp(){
+  if (!sel) return;
+  setStatus("Открываем " + sel.name + "…");
+  var r = await exec("monkey -p " + shq(sel.pkg) + " -c android.intent.category.LAUNCHER 1");
+  var out = (r.out || "") + (r.err || "");
+  if (out.indexOf("No activities") >= 0 || out.indexOf("monkey aborted") >= 0) {
+    setStatus("Не удалось открыть приложение", true);
+    modal("Не удалось запустить " + sel.name + ". Возможно, у приложения нет основной активности.");
+  } else {
+    setStatus("Запущено: " + sel.name);
+  }
+}
+
+/* ---------- захват ---------- */
+async function startCapture(){
+  if (!sel) return;
+  var dur = $("dur") ? $("dur").value : "300";
+  only("box-work"); hideStatus();
+  $("wk-title").textContent = "Захват трафика…";
+  $("wk-app").textContent = sel.name + " · UID " + sel.uid;
+  $("wk-msg").textContent = "Подготовка…";
+  $("wk-bar").style.width = "0%";
+  stopBusy = false;
+  var bstop = $("btn-stop"); if (bstop) { bstop.disabled = false; bstop.textContent = "Остановить"; }
+  var started = Date.now();
+  if (tick) clearInterval(tick);
+  tick = setInterval(function(){ $("wk-time").textContent = "Прошло: " + Math.floor((Date.now()-started)/1000) + " с"; }, 1000);
+  await exec("rm -f " + WORK + "/stop.signal");
+  await exec("nohup " + PY + " " + BASE + "/monitor.py " + sel.uid + " " + dur + " >" + WORK + "/monitor.log 2>&1 &");
+  if (poll) clearInterval(poll);
+  poll = setInterval(pollState, 1000);
+}
+function pollState(){
+  exec("cat " + WORK + "/state.json").then(function(r){
+    if (r.code !== 0 || !r.out) return;
+    var st; try { st = JSON.parse(r.out); } catch (e) { return; }
+    $("wk-bar").style.width = (st.progress||0) + "%";
+    if (st.message) $("wk-msg").textContent = st.message;
+    if (st.status === "analyzing") $("wk-title").textContent = "Обработка данных…";
+    if (st.status === "done") { stopTimers(); $("wk-title").textContent = "Готово"; setTimeout(showReport, 400); }
+    if (st.status === "error") { stopTimers(); modal("Сбор не завершён:\n" + (st.message||"")); home(); }
+  });
+}
+function stopTimers(){ if (poll){ clearInterval(poll); poll=null; } if (tick){ clearInterval(tick); tick=null; } if (procPoll){ clearInterval(procPoll); procPoll=null; } if (procLoadTimer){ clearInterval(procLoadTimer); procLoadTimer=null; } if (procScanPoll){ clearInterval(procScanPoll); procScanPoll=null; } if (appsScanPoll){ clearInterval(appsScanPoll); appsScanPoll=null; } }
+async function stopCapture(){
+  if (stopBusy) return;
+  stopBusy = true;
+  var b = $("btn-stop");
+  if (b) { b.disabled = true; b.textContent = "Останавливаем…"; }
+  $("wk-msg").textContent = "Останавливаем захват…";
+  try { await exec("touch " + WORK + "/stop.signal"); }
+  catch (e) { setStatus("Не удалось остановить захват", true); stopBusy = false; if (b) { b.disabled = false; b.textContent = "Остановить"; } }
+}
+
+/* ---------- отчёт ---------- */
+async function showReport(){
+  stopTimers();
+  pushScreen("report");
+  only(["box-report","box-final","box-hosts"]); hideStatus();
+  $("rp-name").textContent = sel ? sel.name : "Отчёт";
+  $("rp-sdk").innerHTML = "";
+  $("rp-note").textContent = "";
+  $("apply-msg").textContent = "";
+  setApplyMode("block");
+  var fb = $("btn-ad-domains"); if (fb) fb.textContent = "Выбрать нежелательные";
+  $("hosts").innerHTML = '<div class="center muted" style="padding:18px">Обработка…</div>';
+  hostOverrides = {};
+
+  if (sel) {
+    exec(PY + " " + BASE + "/static_analyze.py " + shq(sel.pkg)).then(function(r){
+      try {
+        var sd = JSON.parse(r.out);
+        var html = "";
+        if (sd.trackers && sd.trackers.length) {
+          html = '<div class="muted" style="margin-bottom:5px">Найденные SDK</div><div class="sdk">' +
+                 sd.trackers.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join("") + '</div>';
+        }
+        if (sd.label) $("rp-name").textContent = sd.label + (sd.version ? " " + sd.version : "");
+        $("rp-sdk").innerHTML = html;
+      } catch (e) {}
+    });
+  }
+
+  var r = await exec("cat " + WORK + "/report.json");
+  var data; try { data = JSON.parse(r.out); } catch (e) { data = null; }
+  if (!data) { $("hosts").innerHTML = '<div class="center muted" style="padding:18px">Отчёт не найден</div>'; return; }
+  report = data;
+  var hosts = data.hosts || [];
+  $("rp-count").textContent = hosts.length;
+  $("rp-meta").textContent = "Узлов: " + (data.meta?data.meta.target_ips:0) + " · пакетов: " + (data.meta?data.meta.packets_parsed:0);
+  if (data.meta && !data.meta.complete) $("rp-note").textContent = "Данные неполные: соединения приложения не пойманы. Попробуйте более длинный сеанс.";
+  renderHosts();
+}
+function hostRecs(){
+  if (!report) return 0;
+  var n = 0;
+  (report.hosts || []).forEach(function(h){ if (isAdHost(h)) n++; });
+  return n;
+}
+function isAdHost(h){
+  return h && h.recommendation === "Можно блокировать";
+}
+function renderHosts(){
+  var hosts = (report && report.hosts) || [];
+  var box = $("hosts");
+  if (!hosts.length) { box.innerHTML = '<div class="center muted" style="padding:20px">Сетевой активности не обнаружено</div>'; updateHostsHint(); return; }
+  box.innerHTML = hosts.map(function(h, i){
+    var bad = isAdHost(h);
+    var cls = bad ? "bad" : ((h.recommendation === "Неизвестный хост" || h.recommendation === "Осторожно") ? "warn" : "good");
+    var isDomain = h.host && !/^[0-9a-fA-F:.]+$/.test(h.host);
+    var editBtn = isDomain ? '<button class="mini edit" data-edit="'+i+'">Изменить</button>' : '';
+    var toolsBtn = '<button class="mini ic" data-tools="'+i+'" title="Сетевые инструменты">🛠</button>';
+    var override = hostOverrides[i];
+    var meta = esc((h.ips||[]).join(", ")) + ' · ' + esc((h.protocols||[]).join("/")) + ' · ' +
+      h.count + ' пак. · ' + esc(h.source || "") + (override ? ' → ' + esc(override) : '');
+    return '<div class="host">' +
+      '<input type="checkbox" class="chk host-chk" data-i="'+i+'"' + (bad ? ' data-bad="1"' : '') + '>' +
+      '<div class="grow"><div class="host-line"><span class="hn">'+esc(h.host)+'</span>' +
+      '<span class="badge '+cls+'">'+esc(h.recommendation)+'</span></div>' +
+      '<div class="mt">'+meta+'</div>' +
+      (h.reason ? '<div class="rs">'+esc(h.reason)+'</div>' : '') +
+      '<div class="host-act">' + toolsBtn + editBtn + '</div>' +
+      '</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-edit]"), function(b){
+    b.onclick = async function(){
+      var i = parseInt(b.getAttribute("data-edit"), 10);
+      var h = report.hosts[i];
+      var cur = hostOverrides[i] || h.host;
+      var v = await inputModal("Домен для блокировки", cur,
+        "Можно заменить начало на *: *.mail.ru заблокирует все поддомены. Внутри имени * не поддерживается.");
+      if (v == null) return;
+      hostOverrides[i] = v;
+      var mt = b.closest(".host").querySelector(".mt");
+      mt.textContent = (h.ips||[]).join(", ") + " · " + (h.protocols||[]).join("/") + " · " +
+        h.count + " пак. · " + (h.source || "") + " → " + v;
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-tools]"), function(b){
+    b.onclick = function(){
+      var i = parseInt(b.getAttribute("data-tools"), 10);
+      var h = report.hosts[i];
+      if (h) openTools(h.host, h.ips || []);
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll(".host-chk"), function(c){
+    c.onchange = updateHostsHint;
+  });
+  updateHostsHint();
+}
+function toggleBadSelection(){
+  var bad = document.querySelectorAll('#hosts .host-chk[data-bad="1"]');
+  if (!bad.length) return;
+  var allOn = true;
+  Array.prototype.forEach.call(bad, function(c){ if (!c.checked) allOn = false; });
+  Array.prototype.forEach.call(bad, function(c){ c.checked = !allOn; });
+  updateHostsHint();
+}
+
+/* ---------- активные фильтры ---------- */
+function appName(uid){
+  var a = apps.filter(function(x){ return String(x.uid) === String(uid); })[0];
+  return a ? appLabel(a) : "Приложение";
+}
+async function fetchRules(){
+  var a = await exec(PY + " " + BASE + "/apply_rules.py list");
+  var b = await exec(PY + " " + BASE + "/hunt.py blocked");
+  var data = {}; try { data = JSON.parse(a.out); } catch (e) {}
+  var blocked = {}; try { blocked = JSON.parse(b.out); } catch (e) {}
+  return {data:data, blocked:blocked};
+}
+function rulesTotal(data, blocked){
+  var wl = data.whitelist || {};
+  return (data.ip_rules||[]).length + (data.domain_rules||[]).length + Object.keys(wl).length
+    + (blocked.domains||[]).length + (blocked.blocked||[]).length;
+}
+async function refreshRulesCount(){
+  var r = await fetchRules();
+  var el = $("tile-rules-count");
+  if (el) el.textContent = rulesTotal(r.data, r.blocked);
+}
+async function loadRules(){
+  $("rules-list").innerHTML = '<div class="center muted" style="padding:14px">Читаем…</div>';
+  var r = await fetchRules();
+  var data = r.data, blocked = r.blocked;
+  var ipRules = data.ip_rules || [], domRules = data.domain_rules || [], wl = data.whitelist || {};
+  var gdom = blocked.domains || [], gip = blocked.blocked || [];
+  var rl = $("tile-rules-count");
+  if (rl) rl.textContent = rulesTotal(data, blocked);
+  var rn = $("rules-note");
+  if (rn) rn.textContent = moduleEnabled ? "" : "Модуль выключен — правила сохранены, но не применяются.";
+  var byUid = {};
+  function bucket(uid){ if (!byUid[uid]) byUid[uid] = {ips:[], domains:[]}; return byUid[uid]; }
+  ipRules.forEach(function(x){ bucket(x.uid).ips.push(x.cidr); });
+  domRules.forEach(function(x){ bucket(x.uid).domains.push(x.domain); });
+  Object.keys(wl).forEach(function(uid){ bucket(uid).wl = wl[uid]; });
+  var html = "";
+  var uids = Object.keys(byUid);
+  if (uids.length) {
+    html += '<div class="rules-sec">Приложения</div>';
+    uids.forEach(function(uid){
+      var g = byUid[uid];
+      html += '<div class="rule-app"><div class="rule-title">' + esc(appName(uid)) +
+        ' <span class="muted" style="font-weight:400">UID ' + esc(uid) + '</span>';
+      if (g.wl) html += ' <span class="badge warn">только выбранное</span>';
+      html += '</div>';
+      if (g.wl) {
+        var allowed = (g.wl.domains || []).concat(g.wl.ips || []);
+        html += '<div class="rule-line"><span>Разрешено: ' + esc(allowed.join(", ") || "—") + '</span>' +
+          '<button class="mini on" data-wl="' + esc(uid) + '">Снять режим</button></div>';
+      }
+      g.ips.forEach(function(cidr){
+        html += '<div class="rule-line"><span>' + esc(cidr) + '</span>' +
+          '<button class="mini off" data-ip="' + esc(uid) + '|' + esc(cidr) + '">Убрать</button></div>';
+      });
+      g.domains.forEach(function(domain){
+        html += '<div class="rule-line"><span>' + esc(domain) + '</span><span>' +
+          '<button class="mini edit" data-dom-edit="' + esc(uid) + '|' + esc(domain) + '">✎</button>' +
+          '<button class="mini off" data-dom="' + esc(uid) + '|' + esc(domain) + '">Убрать</button></span></div>';
+      });
+      html += '</div>';
+    });
+  }
+  if (gdom.length) {
+    html += '<div class="rules-sec">Домены (глобально)</div>';
+    gdom.forEach(function(d){
+      html += '<div class="rule-line"><span>' + esc(d.host) + '</span><span>' +
+        '<button class="mini edit" data-gdom-edit="' + esc(d.host) + '">✎</button>' +
+        '<button class="mini off" data-gdom="' + esc(d.host) + '">Убрать</button></span></div>';
+    });
+  }
+  if (gip.length) {
+    html += '<div class="rules-sec">IP (глобально)</div>';
+    gip.forEach(function(d){
+      html += '<div class="rule-line"><span>' + esc(d.host) + ' <span class="muted">' +
+        esc((d.ips||[]).join(", ")) + '</span></span>' +
+        '<button class="mini off" data-gip="' + esc(d.host) + '">Убрать</button></div>';
+    });
+  }
+  if (!html) html = '<div class="center muted" style="padding:18px">Активных фильтров нет</div>';
+  $("rules-list").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("#rules-list .mini"), function(btn){
+    btn.onclick = function(){ removeRule(btn); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#rules-list [data-dom-edit]"), function(btn){
+    btn.onclick = function(){ editRule(btn, "dom"); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#rules-list [data-gdom-edit]"), function(btn){
+    btn.onclick = function(){ editRule(btn, "gdom"); };
+  });
+}
+async function editRule(btn, kind){
+  if (!requireModule()) return;
+  if (kind === "dom") {
+    var p = btn.getAttribute("data-dom-edit").split("|");
+    var uid = p[0], old = p[1];
+    var v = await inputModal("Изменить домен приложения", old,
+      "Можно заменить начало на *: *.mail.ru заблокирует все поддомены. Внутри имени * не поддерживается.");
+    if (v == null || v === old) return;
+    await exec(PY + " " + BASE + "/apply_rules.py remove_domain " + shq(uid) + " " + shq(old));
+    var payload = JSON.stringify({uid: uid, pkg: appName(uid), ips: [], domains: [v], components: [], mode: "block"});
+    await exec("printf '%s' " + shq(payload) + " > " + WORK + "/selection.json");
+    var r = await exec(PY + " " + BASE + "/apply_rules.py apply");
+    var res = null; try { res = JSON.parse(r.out); } catch (e) {}
+    if (!res || !res.ok) {
+      modal("Не удалось изменить: " + ((r && (r.err || r.out)) || "нет ответа"));
+      await loadRules();
+      return;
+    }
+    await loadRules();
+  } else if (kind === "gdom") {
+    var old = btn.getAttribute("data-gdom-edit");
+    var v = await inputModal("Изменить домен", old,
+      "Можно заменить начало на *: *.mail.ru заблокирует все поддомены. Внутри имени * не поддерживается.");
+    if (v == null || v === old) return;
+    await exec(PY + " " + BASE + "/hunt.py unblock_domain " + shq(old));
+    var r = await exec(PY + " " + BASE + "/hunt.py block_domain " + shq(v));
+    var res = null; try { res = JSON.parse(r.out); } catch (e) {}
+    if (!res || !res.ok) {
+      modal("Не удалось изменить: " + ((r && (r.err || r.out)) || "нет ответа"));
+      await loadRules();
+      return;
+    }
+    await loadRules();
+  }
+}
+async function removeRule(btn){
+  var r = null;
+  if (btn.hasAttribute("data-ip")) {
+    var p = btn.getAttribute("data-ip").split("|");
+    r = await exec(PY + " " + BASE + "/apply_rules.py remove_ip " + shq(p[0]) + " " + shq(p[1]));
+  } else if (btn.hasAttribute("data-dom")) {
+    var p2 = btn.getAttribute("data-dom").split("|");
+    r = await exec(PY + " " + BASE + "/apply_rules.py remove_domain " + shq(p2[0]) + " " + shq(p2[1]));
+  } else if (btn.hasAttribute("data-wl")) {
+    r = await exec(PY + " " + BASE + "/apply_rules.py remove_whitelist " + shq(btn.getAttribute("data-wl")));
+  } else if (btn.hasAttribute("data-gdom")) {
+    r = await exec(PY + " " + BASE + "/hunt.py unblock_domain " + shq(btn.getAttribute("data-gdom")));
+  } else if (btn.hasAttribute("data-gip")) {
+    r = await exec(PY + " " + BASE + "/hunt.py unblock " + shq(btn.getAttribute("data-gip")));
+  }
+  var res = null; try { res = JSON.parse(r.out); } catch (e) {}
+  if (!res || !res.ok) { modal("Не удалось убрать правило: " + ((r && (r.err || r.out)) || "нет ответа")); return; }
+  await loadRules();
+}
+function showRules(){
+  stopTimers();
+  only("box-rules"); hideStatus();
+  pushScreen("rules");
+  window.scrollTo(0,0);
+  loadRules();
+}
+function hideRules(){
+  only("box-main");
+  try { history.replaceState({screen:"main"}, ""); } catch (e) {}
+  window.scrollTo(0,0);
+  refreshRulesCount();
+}
+
+/* ---------- применение ---------- */
+function setApplyMode(mode){
+  applyMode = mode;
+  Array.prototype.forEach.call(document.querySelectorAll("#mode-seg .seg-btn"), function(b){
+    b.classList.toggle("active", b.getAttribute("data-mode") === mode);
+  });
+  var note = $("mode-note");
+  if (note) note.textContent = mode === "allow"
+    ? "Будет заблокирован весь трафик приложения, кроме выбранных доменов/IP и DNS. После включения перезапустите приложение. DoH и локальный прокси могут обойти ограничение."
+    : "Отметьте соединения галочками, затем нажмите «Сохранить в фильтры». Правила останутся включёнными после закрытия этого окна.";
+  if (mode === "allow") {
+    Array.prototype.forEach.call(document.querySelectorAll(".host-chk"), function(c){ c.checked = false; });
+    updateHostsHint();
+  }
+}
+async function applySelected(){
+  if (!report) return;
+  if (!requireModule()) return;
+  var ips = [], domains = [], chosen = [];
+  Array.prototype.forEach.call(document.querySelectorAll(".host-chk"), function(c){
+    if (!c.checked) return;
+    var i = parseInt(c.getAttribute("data-i"), 10);
+    var h = report.hosts[i];
+    chosen.push(h.host);
+    (h.ips||[]).forEach(function(ip){ if (ips.indexOf(ip) < 0) ips.push(ip); });
+    var dom = hostOverrides[i] || h.host;
+    if (dom && !/^[0-9a-fA-F:.]+$/.test(dom)) domains.push(dom);
+  });
+  if (!ips.length && !domains.length) {
+    modal(applyMode === "allow"
+      ? "Выберите хотя бы одно соединение, которое нужно разрешить."
+      : "Ничего не выбрано.");
+    return;
+  }
+  if (parseInt(sel.uid, 10) < 10000) { modal("Блокировка системных UID запрещена."); return; }
+  var msg;
+  if (applyMode === "allow") {
+    msg = "Разрешить только:\n• адресов: " + ips.length + "\n• доменов: " + domains.length +
+      "\n\nВесь остальной трафик приложения будет заблокирован. Это может нарушить его работу.";
+  } else {
+    msg = "Заблокировать:\n• адресов: " + ips.length + "\n• доменов: " + domains.length;
+  }
+  if (sel.shared) msg += "\n\nВнимание: общий UID с другими приложениями.";
+  if (!(await modal(msg + "\n\nПродолжить?", true))) return;
+
+  var payload = JSON.stringify({uid: sel.uid, pkg: sel.pkg, ips: ips, domains: domains, components: [], mode: applyMode});
+  await exec("printf '%s' " + shq(payload) + " > " + WORK + "/selection.json");
+  $("apply-msg").textContent = "Применяем…";
+  var r = await exec(PY + " " + BASE + "/apply_rules.py apply");
+  var res; try { res = JSON.parse(r.out); } catch (e) { res = {ok:false,error:(r.err||r.out||"нет ответа")}; }
+  if (res.ok) {
+    lastMode = applyMode;
+    var rr = res.result || {};
+    if (applyMode === "allow") {
+      lastBlocked = [];
+      $("apply-msg").textContent = "Режим «только выбранное» включён. Разрешено адресов: " +
+        (rr.allowed_ips||0) + ", доменов: " + (rr.domains||0) + ". Остальной трафик блокируется." +
+        (rr.warnings && rr.warnings.length ? "\n" + rr.warnings.join("; ") : "");
+    } else {
+      lastBlocked = chosen.slice();
+      $("apply-msg").textContent = "Готово. Адресов: " + (rr.ips_added||0) + ", доменов: " + (rr.domains_added||0) +
+        (rr.warnings && rr.warnings.length ? "\n" + rr.warnings.join("; ") : "");
+    }
+    refreshRulesCount();
+    modal(applyMode === "allow"
+      ? "Режим «только выбранное» включён. Остальной трафик приложения блокируется."
+      : "Правила сохранены: фильтры активны и после закрытия окна. Новые соединения будут блокироваться.");
+  } else {
+    $("apply-msg").textContent = "Ошибка: " + (res.error || "не удалось");
+  }
+}
+async function clearAll(){
+  if (!(await modal("Сбросить все правила и вернуть доступ?", true))) return;
+  await exec(PY + " " + BASE + "/apply_rules.py clear");
+  await exec(PY + " " + BASE + "/hunt.py clear_blocks");
+  lastBlocked = [];
+  lastMode = "block";
+  setStatus("Все правила сброшены");
+  await refreshRulesCount();
+  if (!$("box-rules").classList.contains("hide")) await loadRules();
+  modal("Все правила сброшены.");
+}
+
+/* ---------- проверка ---------- */
+async function verify(){
+  if (!sel) return;
+  only("box-work"); hideStatus();
+  $("wk-title").textContent = "Проверка после блокировки…";
+  $("wk-app").textContent = sel.name + " · UID " + sel.uid;
+  $("wk-msg").textContent = "Повторный сбор 60 секунд…";
+  $("wk-bar").style.width = "0%";
+  await exec("rm -f " + WORK + "/stop.signal");
+  await exec("nohup " + PY + " " + BASE + "/monitor.py " + sel.uid + " 60 >" + WORK + "/monitor.log 2>&1 &");
+  var start = Date.now();
+  if (tick) clearInterval(tick);
+  tick = setInterval(function(){ $("wk-time").textContent = "Прошло: " + Math.floor((Date.now()-start)/1000) + " с"; }, 1000);
+  if (poll) clearInterval(poll);
+  poll = setInterval(async function(){
+    var r = await exec("cat " + WORK + "/state.json");
+    var st; try { st = JSON.parse(r.out); } catch (e) { return; }
+    $("wk-bar").style.width = (st.progress||0) + "%";
+    if (st.message) $("wk-msg").textContent = st.message;
+    if (st.status === "done") {
+      stopTimers(); await showReport();
+      var still = (report.hosts||[]).filter(function(h){ return lastBlocked.indexOf(h.host) >= 0 && h.count > 0; });
+      var v;
+      if (lastMode === "allow") v = "Режим «только выбранное» включён. Проверьте, что нужные функции приложения работают.";
+      else if (!lastBlocked.length) v = "Сначала примените правила, затем повторите проверку.";
+      else if (!still.length) v = "Хорошо: заблокированные хосты больше не появляются.";
+      else v = "Заблокированные хосты всё ещё появляются — " + still.map(function(h){return h.host;}).join(", ");
+      modal(v);
+    }
+    if (st.status === "error") { stopTimers(); modal("Ошибка проверки: " + (st.message||"")); home(); }
+  }, 1000);
+}
+
+/* ---------- компоненты ---------- */
+var compsData = null;
+
+function resetComponents(){
+  compsData = null;
+  if ($("comps")) $("comps").innerHTML = "";
+  if ($("comp-hint")) $("comp-hint").textContent = "";
+  if ($("comp-page-hint")) $("comp-page-hint").textContent = "";
+}
+
+async function fetchComponents(){
+  if (!sel) return;
+  $("comps").innerHTML = '<div class="center muted" style="padding:14px">Читаем…</div>';
+  var r = await exec(PY + " " + BASE + "/components.py " + shq(sel.pkg));
+  var d; try { d = JSON.parse(r.out); } catch (e) { d = null; }
+  if (!d || !d.components) {
+    $("comps").innerHTML = '<div class="center muted" style="padding:14px">Не удалось прочитать компоненты</div>';
+    return;
+  }
+  compsData = d;
+  renderComponents();
+}
+
+function renderComponents(){
+  var d = compsData;
+  if (!d) return;
+  var ru = {activity:"Активность", service:"Служба", receiver:"Приёмник", provider:"Провайдер"};
+  var hint = "Всего " + d.counts.total + " · трекеров " + d.counts.trackers + " · отключено " + d.counts.disabled;
+  if ($("comp-page-hint")) $("comp-page-hint").textContent = hint;
+  if ($("comp-hint")) $("comp-hint").textContent = "Трекеров: " + d.counts.trackers + " · отключено " + d.counts.disabled;
+  if (!d.components.length) {
+    $("comps").innerHTML = '<div class="center muted" style="padding:14px">Компоненты не найдены</div>';
+    return;
+  }
+  $("comps").innerHTML = d.components.map(function(c){
+    var tags = "";
+    if (c.tracker) tags += '<span class="tag tr">' + esc(c.tracker) + '</span>';
+    if (c.exported) tags += '<span class="tag">экспорт</span>';
+    if (!c.enabled) tags += '<span class="tag off">отключён</span>';
+    if (c.running) tags += '<span class="tag on">запущен</span>';
+    var btn = '<button class="mini ' + (c.enabled ? "off" : "on") + '" data-comp="' + esc(c.component) + '" data-mode="' + (c.enabled ? "disable" : "enable") + '">' + (c.enabled ? "Отключить" : "Включить") + '</button>';
+    return '<div class="comp"><span class="dot' + (c.running ? " on" : "") + '"></span>' +
+      '<span class="cn"><b>' + esc(ru[c.type] || c.type) + '</b> · ' + esc(c.short) + tags + '</span>' + btn + '</div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#comps .mini"), function(btn){
+    btn.onclick = function(){ componentAction(btn.getAttribute("data-comp"), btn.getAttribute("data-mode")); };
+  });
+}
+
+async function showComponents(){
+  if (!sel) return;
+  only("box-comps"); hideStatus();
+  pushScreen("comps");
+  window.scrollTo(0,0);
+  $("comps-title").textContent = appLabel(sel);
+  $("comp-page-hint").textContent = "Читаем…";
+  if (compsData) renderComponents();
+  else await fetchComponents();
+}
+function hideComponents(){
+  only("box-app");
+  try { history.replaceState({screen:"app"}, ""); } catch (e) {}
+  window.scrollTo(0,0);
+}
+
+async function componentAction(comp, mode){
+  var msg = mode === "disable"
+    ? "Отключить компонент?\n\n" + comp + "\n\nПриложение может временно работать неправильно. Действие обратимо: рядом появится кнопка «Включить»."
+    : "Снова включить компонент?\n\n" + comp;
+  if (!(await modal(msg, true))) return;
+  var r = await exec(PY + " " + BASE + "/component_action.py " + mode + " " + shq(comp));
+  var res; try { res = JSON.parse(r.out); } catch (e) { res = { ok: false, error: (r.err || r.out || "нет ответа") }; }
+  if (res.ok) { await fetchComponents(); }
+  else { modal("Не удалось: " + (res.error || res.output || "ошибка")); }
+}
+
+/* ---------- охота на рекламу ---------- */
+var HUNTER_PKG = "io.appnet.guard.hunter";
+var HUNTER_APK = "/data/adb/modules/appnet_guard/hunter.apk";
+
+function huntMsg(t, err){
+  setStatus(t || "", err);
+}
+function huntBadge(on){
+  /* состояние охоты не показываем: только запуск/остановка по нажатию */
+}
+async function hunterInstalled(){
+  var r = await exec("pm list packages " + HUNTER_PKG);
+  return (r.out || "").indexOf("package:" + HUNTER_PKG) >= 0;
+}
+async function hunterRunning(){
+  var r = await exec("dumpsys activity services " + HUNTER_PKG);
+  var out = r.out || "";
+  if (r.code === 0 && out) return out.indexOf("ServiceRecord") >= 0 && out.indexOf("HunterService") >= 0;
+  var p = await exec("pidof " + HUNTER_PKG);
+  return (p.out || "").trim().length > 0;
+}
+async function hunterRefresh(){
+  var inst = await hunterInstalled();
+  var run = inst ? await hunterRunning() : false;
+  huntBadge(run);
+  if (!inst) huntMsg("Компаньон не установлен. Нажмите «Включить» — установим автоматически.");
+  else if (run) huntMsg("Охота идёт. Кнопка AD на экране.");
+  else huntMsg("Охота остановлена.");
+}
+async function hunterStart(){
+  if (huntBusy) return;
+  huntBusy = true;
+  var tile = $("tile-hunt"); if (tile) tile.classList.add("busy");
+  try {
+    huntMsg("Устанавливаем компаньон…");
+    var r = await exec("pm install -r " + HUNTER_APK);
+    if ((r.out || "").indexOf("Success") < 0) {
+      huntMsg("Не удалось установить: " + ((r.out || r.err || "").slice(0, 200)), true);
+      return;
+    }
+    await exec("appops set " + HUNTER_PKG + " SYSTEM_ALERT_WINDOW allow");
+    await exec("pm grant " + HUNTER_PKG + " android.permission.POST_NOTIFICATIONS");
+    await exec(PY + " " + BASE + "/hunt.py start");
+    var s = await exec("am start-foreground-service -n " + HUNTER_PKG + "/.HunterService");
+    var ok = false;
+    for (var i = 0; i < 6; i++) {
+      await new Promise(function(res){ setTimeout(res, 600); });
+      if (await hunterRunning()) { ok = true; break; }
+    }
+    if (ok) {
+      huntMsg("Охота включена. Кнопка AD на экране. При первом запуске подтвердите root-доступ в KernelSU.");
+    } else {
+      huntMsg("Служба не запустилась: " + ((s.out || s.err || "").slice(0, 200)), true);
+    }
+  } finally {
+    huntBusy = false;
+    var tile = $("tile-hunt"); if (tile) tile.classList.remove("busy");
+  }
+}
+async function hunterStop(){
+  if (huntBusy) return;
+  huntBusy = true;
+  var tile = $("tile-hunt"); if (tile) tile.classList.add("busy");
+  try {
+    await exec("am stop-service -n " + HUNTER_PKG + "/.HunterService");
+    await exec("am force-stop " + HUNTER_PKG);
+    await exec(PY + " " + BASE + "/hunt.py stop");
+    huntMsg("Охота остановлена.");
+  } finally {
+    huntBusy = false;
+    var tile = $("tile-hunt"); if (tile) tile.classList.remove("busy");
+  }
+}
+async function toggleHunt(){
+  if (!requireModule()) return;
+  if (huntBusy) return;
+  if (await hunterRunning()) {
+    if (!(await modal("Остановить охоту?", true))) return;
+    await hunterStop();
+  } else {
+    await hunterStart();
+  }
+}
+
+/* ---------- менеджер процессов ---------- */
+var procUidRules = {};
+function procUidRule(uid){
+  var k = String(uid || "");
+  if (!procUidRules[k]) procUidRules[k] = {domains:{}, ips:{}};
+  return procUidRules[k];
+}
+function procIsDomainBlocked(host, uid){
+  var h = String(host || "").toLowerCase();
+  var b;
+  for (b in procBlockedDomains) {
+    if (h === b || h.endsWith("." + b)) return b;
+  }
+  if (uid != null) {
+    var own = procUidRules[String(uid)];
+    if (own) for (b in own.domains) {
+      if (h === b || h.endsWith("." + b)) return b;
+    }
+  }
+  return "";
+}
+function procIsIpBlocked(c, uid){
+  if (procBlocked[c.host]) return true;
+  if (uid == null) return false;
+  var own = procUidRules[String(uid)];
+  if (!own) return false;
+  var ips = c.ips || [];
+  for (var i = 0; i < ips.length; i++) {
+    if (own.ips[ips[i]]) return true;
+  }
+  return false;
+}
+async function loadProcBlocked(){
+  var r = await exec(PY + " " + BASE + "/hunt.py blocked");
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  procBlocked = {}; procBlockedDomains = {}; procUidRules = {};
+  if (d) {
+    (d.blocked || []).forEach(function(x){ procBlocked[x.host] = x.ips || []; });
+    (d.domains || []).forEach(function(x){ procBlockedDomains[x.host] = true; });
+  }
+  var a = await exec(PY + " " + BASE + "/apply_rules.py list");
+  var ad = null; try { ad = JSON.parse(a.out); } catch (e) {}
+  if (ad) {
+    (ad.domain_rules || []).forEach(function(x){
+      procUidRule(x.uid).domains[String(x.domain || "").toLowerCase()] = true;
+    });
+    (ad.ip_rules || []).forEach(function(x){
+      procUidRule(x.uid).ips[String(x.cidr || "")] = true;
+    });
+    Object.keys(ad.whitelist || {}).forEach(function(uid){
+      procUidRule(uid).wl = ad.whitelist[uid];
+    });
+  }
+  procBlockedLoaded = true;
+}
+async function refreshProcsCount(){
+  var r = await exec(PY + " " + BASE + "/procs.py status");
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  var el = $("tile-procs-count");
+  if (el && d) el.textContent = d.apps || 0;
+}
+async function refreshCpuCount(){
+  var el = $("tile-cpu-load");
+  if (!el) return;
+  try {
+    var r = await exec("cat /proc/loadavg");
+    var parts = String((r && r.out) || "").trim().split(/\s+/);
+    var load = parseFloat(parts[0]);
+    var cores = navigator.hardwareConcurrency || 8;
+    if (isFinite(load) && cores > 0) el.textContent = Math.max(0, Math.round(load / cores * 100)) + "%";
+    else el.textContent = "—";
+  } catch (e) { el.textContent = "—"; }
+}
+/* ---------- окно CPU (root) ---------- */
+function cpuStopTimer(){ if (cpuTimer) { clearInterval(cpuTimer); cpuTimer = null; } }
+function cpuFreqLabel(ms){ return (ms % 1000 === 0 ? (ms / 1000) + " с" : (ms / 1000).toFixed(1) + " с"); }
+function cpuStartTimer(){
+  cpuStopTimer();
+  if (cpuPaused || !$("cpu-list")) return;
+  cpuTimer = setInterval(refreshCpuPanel, cpuFreq);
+}
+function cpuFilterActive(){ return !!(cpuFilter.uid || cpuFilter.pid || cpuFilter.q || cpuFilter.minCpu); }
+function cpuFilterLabel(){
+  var p = [];
+  if (cpuFilter.uid) p.push("UID " + cpuFilter.uid);
+  if (cpuFilter.pid) p.push("PID " + cpuFilter.pid);
+  if (cpuFilter.q) p.push("«" + cpuFilter.q + "»");
+  if (cpuFilter.minCpu) p.push("CPU ≥ " + cpuFilter.minCpu + "%");
+  return p.join(" · ");
+}
+function cpuFilterApply(list){
+  var f = cpuFilter, q = String(f.q || "").toLowerCase();
+  return (list || []).filter(function(p){
+    if (f.uid && String(p.uid) !== String(f.uid)) return false;
+    if (f.pid && String(p.pid) !== String(f.pid)) return false;
+    if (f.minCpu && (p.cpu || 0) < parseFloat(f.minCpu)) return false;
+    if (q && (String(p.name) + " " + String(p.cmd)).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function cpuLoadPrefs(){
+  try {
+    var f = parseInt(localStorage.getItem("appnet.cpu.freq"), 10);
+    if (f >= 1000 && f <= 60000) cpuFreq = f;
+  } catch (e) {}
+}
+function cpuSavePrefs(){ try { localStorage.setItem("appnet.cpu.freq", String(cpuFreq)); } catch (e) {} }
+cpuLoadPrefs();
+function cpuCtlRow(){
+  return '<div class="tool-row">' +
+    '<button class="tool-btn" id="cpu-pause" style="flex:1">' + (cpuPaused ? "▶ Продолжить" : "⏸ Пауза") + '</button>' +
+    '<button class="tool-btn" id="cpu-set" style="flex:1">⚙️ Настройки</button>' +
+    '<button class="tool-btn" id="cpu-filt" style="flex:1">Фильтр' + (cpuFilterActive() ? " ●" : "") + '</button>' +
+    '</div>';
+}
+function cpuBindCtl(){
+  var b = $("cpu-pause");
+  if (b) b.onclick = function(){
+    cpuPaused = !cpuPaused;
+    b.textContent = cpuPaused ? "▶ Продолжить" : "⏸ Пауза";
+    var st = $("cpu-state");
+    if (st) st.textContent = cpuPaused ? "на паузе" : "опрос " + cpuFreqLabel(cpuFreq);
+    if (cpuPaused) cpuStopTimer();
+    else { refreshCpuPanel(); cpuStartTimer(); }
+  };
+  var set = $("cpu-set"); if (set) set.onclick = openCpuSettings;
+  var flt = $("cpu-filt"); if (flt) flt.onclick = openCpuFilter;
+}
+/* Подокно внутри той же панели: «назад» закрывает окно CPU целиком. */
+function cpuSubWindow(title, html){
+  cpuStopTimer();
+  $("panel-title").textContent = title;
+  $("panel-body").innerHTML = html;
+  var b = $("panel-body"); if (b) b.scrollTop = 0;
+}
+function showCpuPanel(){
+  cpuStopTimer();
+  var h = cpuCtlRow() +
+    '<div class="chiprow"><span id="cpu-sum">Загрузка…</span><span id="cpu-ts"></span>' +
+    '<span id="cpu-state">' + (cpuPaused ? "на паузе" : "опрос " + cpuFreqLabel(cpuFreq)) + '</span></div>' +
+    '<div id="cpu-list"><div class="center muted" style="padding:16px"><div class="spin" style="width:26px;height:26px;border-width:3px;margin-bottom:8px"></div>Считываем root-процессы…</div></div>' +
+    panelNote("Только процессы с UID 0: сам модуль, KernelSU и его демоны, прочие root-службы. % CPU — загрузка между двумя замерами /proc. Нажмите на строку, чтобы увидеть параметры процесса и что это за пакет.");
+  openPanel("CPU (root) · процессы", h);
+  cpuBindCtl();
+  cpuStartTimer();
+  if (!cpuPaused) refreshCpuPanel();
+}
+async function refreshCpuPanel(){
+  if (cpuPaused) return;
+  var list = $("cpu-list");
+  if (!list) return;
+  var r = await exec(PY + " " + BASE + "/rootprocs.py 0.7");
+  if (!$("cpu-list") || cpuPaused) return;
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if (!d || !d.ok) {
+    list.innerHTML = '<div class="pnote">Не удалось получить данные: ' + esc(String((r && (r.err || r.out)) || "нет ответа").slice(0, 200)) + '</div>';
+    return;
+  }
+  var all = d.procs || [];
+  var procs = cpuFilterApply(all);
+  var sum = 0, max = 1;
+  procs.forEach(function(p){ sum += p.cpu || 0; if ((p.cpu || 0) > max) max = p.cpu; });
+  var sumEl = $("cpu-sum"), tsEl = $("cpu-ts");
+  if (sumEl) sumEl.textContent = "Процессов: " + procs.length +
+    (cpuFilterActive() ? " из " + (d.total || all.length) : "") + " · суммарно " + sum.toFixed(1) + "%";
+  if (tsEl) tsEl.textContent = "ядер: " + (d.cores || "?");
+  if (!procs.length) {
+    list.innerHTML = '<div class="pnote">' + (all.length
+      ? "Под фильтр ничего не подошло: " + esc(cpuFilterLabel()) + "."
+      : "Root-процессов не найдено.") + '</div>' +
+      (all.length ? '<button class="btn sec sm" id="cpu-freset">Сбросить фильтр</button>' : "");
+    var fr = $("cpu-freset");
+    if (fr) fr.onclick = function(){ cpuFilter = {uid:"", pid:"", q:"", minCpu:""}; showCpuPanel(); };
+    return;
+  }
+  list.innerHTML = procs.map(function(p){
+    var w = Math.max(2, Math.round((p.cpu || 0) / max * 100));
+    var mem = p.mem ? (p.mem / 1024).toFixed(1) + " МБ" : "—";
+    return '<div class="cpu-row" data-pid="' + esc(p.pid) + '"><div><div class="cpu-pid">PID ' + esc(p.pid) + '</div><div class="cpu-sub">UID ' + esc(p.uid) + '</div></div>' +
+      '<div><div style="font-weight:700;word-break:break-all">' + esc(p.name) + '</div>' +
+      '<div class="cpu-sub">' + esc(p.cmd || p.name) + ' · ' + esc(mem) + '</div>' +
+      '<div class="cpu-bar"><i style="width:' + w + '%"></i></div></div>' +
+      '<div class="cpu-pct">' + (p.cpu || 0).toFixed(1) + '%</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(list.querySelectorAll(".cpu-row"), function(row){
+    row.onclick = function(){ openCpuProc(parseInt(row.getAttribute("data-pid"), 10)); };
+  });
+}
+function openCpuSettings(){
+  var opts = [1000, 2000, 3000, 5000, 10000, 30000];
+  if (opts.indexOf(cpuFreq) < 0) opts.push(cpuFreq);
+  opts.sort(function(a, b){ return a - b; });
+  var h = '<button class="btn sec sm" id="cpu-back" style="margin-bottom:10px">‹ Назад к списку</button>' +
+    '<div class="section-title">Частота опроса</div>' +
+    '<div class="dur-line" style="margin:8px 0 4px"><span class="muted">Интервал</span><select id="cpu-freq">' +
+    opts.map(function(ms){
+      return '<option value="' + ms + '"' + (ms === cpuFreq ? " selected" : "") + '>' + cpuFreqLabel(ms) + '</option>';
+    }).join("") + '</select></div>' +
+    panelNote("Каждый замер — обход /proc. Реже опрос — меньше нагрузка, но проценты грубее. В фоне (приложение свёрнуто) опрос не идёт.");
+  cpuSubWindow("CPU (root) · настройки", h);
+  $("cpu-back").onclick = showCpuPanel;
+  $("cpu-freq").onchange = function(){
+    cpuFreq = parseInt(this.value, 10) || 3000;
+    cpuSavePrefs();
+    showCpuPanel();
+  };
+}
+function openCpuFilter(){
+  var f = cpuFilter;
+  var h = '<button class="btn sec sm" id="cpu-back" style="margin-bottom:10px">‹ Назад к списку</button>' +
+    '<div class="section-title">Показывать процессы</div>' +
+    '<div class="grid2" style="margin:9px 0">' +
+    '<div><div class="muted">UID</div><input type="text" id="f-uid" inputmode="numeric" placeholder="любой" value="' + esc(f.uid) + '"></div>' +
+    '<div><div class="muted">PID</div><input type="text" id="f-pid" inputmode="numeric" placeholder="любой" value="' + esc(f.pid) + '"></div>' +
+    '</div>' +
+    '<div class="muted">Имя процесса или пакет</div>' +
+    '<input type="text" id="f-q" placeholder="часть названия или команды" value="' + esc(f.q) + '">' +
+    '<div class="muted" style="margin-top:9px">Минимальный CPU, %</div>' +
+    '<input type="text" id="f-cpu" inputmode="decimal" placeholder="например 1" value="' + esc(f.minCpu) + '">' +
+    panelNote("Часть текста ищется и в названии, и в полной команде: там обычно путь к пакету или APK. Пустое поле — без ограничения.") +
+    '<div class="grid2" style="margin-top:10px"><button class="btn sec sm" id="f-reset">Сбросить</button>' +
+    '<button class="btn sm" id="f-apply">Применить</button></div>';
+  cpuSubWindow("CPU (root) · фильтр", h);
+  $("cpu-back").onclick = showCpuPanel;
+  $("f-reset").onclick = function(){
+    cpuFilter = {uid:"", pid:"", q:"", minCpu:""};
+    showCpuPanel();
+  };
+  $("f-apply").onclick = function(){
+    cpuFilter = {
+      uid: $("f-uid").value.trim(),
+      pid: $("f-pid").value.trim(),
+      q: $("f-q").value.trim(),
+      minCpu: $("f-cpu").value.trim()
+    };
+    showCpuPanel();
+  };
+}
+async function openCpuProc(pid){
+  if (!pid) return;
+  cpuSubWindow("Процесс · PID " + pid,
+    '<div class="center muted" style="padding:16px"><div class="spin" style="width:26px;height:26px;border-width:3px;margin-bottom:8px"></div>Читаем /proc…</div>');
+  var r = await exec(PY + " " + BASE + "/rootprocs.py info " + shq(pid));
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if (!d || !d.ok) {
+    cpuSubWindow("Процесс · PID " + pid,
+      '<button class="btn sec sm" id="cpu-back" style="margin-bottom:10px">‹ Назад к списку</button>' +
+      panelNote("Не удалось прочитать процесс: " + esc((d && d.error) || String((r && (r.err || r.out)) || "нет ответа").slice(0, 200))));
+    $("cpu-back").onclick = showCpuPanel;
+    return;
+  }
+  var up = function(sec){
+    sec = Math.max(0, Math.round(sec || 0));
+    if (sec < 60) return sec + " с";
+    if (sec < 3600) return Math.floor(sec / 60) + " мин " + (sec % 60) + " с";
+    return Math.floor(sec / 3600) + " ч " + Math.floor((sec % 3600) / 60) + " мин";
+  };
+  var h = '<button class="btn sec sm" id="cpu-back" style="margin-bottom:10px">‹ Назад к списку</button>' +
+    '<div class="section-title">Параметры</div>' +
+    kv("PID", d.pid) + kv("Родитель (PPID)", d.ppid) + kv("Имя", d.name) +
+    kv("Состояние", d.state) + kv("UID / GID", d.uid + " / " + d.gid) +
+    kv("Потоков", d.threads) + kv("Память (RSS)", ((d.rss_kb || 0) / 1024).toFixed(1) + " МБ") +
+    kv("Виртуальная память", ((d.vsz_kb || 0) / 1024 / 1024).toFixed(1) + " ГБ") +
+    kv("Работает", up(d.uptime)) + kv("oom_score_adj", d.oom) +
+    kv("Дескрипторов", d.fds + " · сокетов " + d.sockets) +
+    kv("SELinux", d.selinux) + kv("cgroup", d.cgroup);
+  h += '<div class="section-title" style="margin-top:10px">Что это</div>' +
+    '<div class="pnote" style="font-size:12px;color:var(--text)">' + esc(d.descr || "Нет описания.") + '</div>' +
+    '<div class="section-title">Команда и пути</div>' +
+    kv("Команда", d.cmd || "—") + kv("exe", d.exe || "—") + kv("cwd", d.cwd || "—");
+  var known = null;
+  if (d.pkg) {
+    known = apps.filter(function(x){ return x.pkg === d.pkg; })[0] ||
+            procApps.filter(function(x){ return x.pkg === d.pkg; })[0] || null;
+    h += '<div class="section-title" style="margin-top:10px">Пакет</div>' +
+      kv("Пакет", d.pkg) + kv("Каталог данных", d.pkg_dir || "—");
+    if (known) h += '<button class="btn sm" id="cpu-app" style="margin-top:10px">Открыть в «Приложениях»</button>';
+  } else {
+    h += panelNote("Пакет не виден в команде: это системный или служебный процесс, а не приложение.");
+  }
+  cpuSubWindow("Процесс · " + (d.name || pid), h);
+  $("cpu-back").onclick = showCpuPanel;
+  if (known) $("cpu-app").onclick = function(){ closePanel(); showAppPanel(known, false); };
+}
+// Не опрашивать /proc, когда приложение свёрнуто или не на экране.
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) { cpuStopTimer(); return; }
+  if (!$("cpu-list") || cpuPaused) return;
+  refreshCpuPanel();
+  cpuStartTimer();
+});
+var procScanPoll = null, procScanStarted = 0, procScanning = false, procScanBusy = false, procCancelRequested = false;
+function stopProcTimers(){
+  if (procScanPoll) { clearInterval(procScanPoll); procScanPoll = null; }
+  if (procLoadTimer) { clearInterval(procLoadTimer); procLoadTimer = null; }
+}
+function procScanStage(){
+  if (!procScanning) return;
+  var sec = Math.floor((Date.now() - procScanStarted) / 1000);
+  var el = $("proc-load");
+  if (el) el.textContent = (procCancelRequested ? "Останавливаем сканирование… " : "Сканируем приложения… ") + sec + " с";
+}
+async function showProcs(){
+  stopTimers();
+  only("box-procs"); hideStatus();
+  lastProcSel = null; procSel = null; procApps = [];
+  pushScreen("procs");
+  window.scrollTo(0,0);
+  $("proc-cards").innerHTML = "";
+  $("proc-head").classList.add("hide");
+  $("proc-meta").textContent = "";
+  $("proc-conns").innerHTML = '<div class="proc-empty">Нажмите «Анализ процессов».</div>';
+  var pc0 = $("proc-count"); if (pc0) pc0.textContent = "—";
+  var pb0 = $("proc-bar"); if (pb0) pb0.classList.add("hide");
+  var pf0 = $("proc-bar-fill"); if (pf0) pf0.style.width = "0%";
+  var start = $("proc-start"); if (start) start.classList.remove("hide");
+  var pl = $("proc-load"); if (pl) pl.textContent = "Данные ещё не собраны";
+  var r = await exec(PY + " " + BASE + "/procs.py state");
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if ($("box-procs").classList.contains("hide")) return;
+  if (d && d.ok && d.apps && d.apps.length) {
+    applyProcData(d);
+    if (start) start.classList.add("hide");
+    if (pl) pl.textContent = "Сохранённые данные · нажмите «Анализ процессов» для обновления";
+  }
+}
+async function startProcScan(){
+  if ($("box-procs").classList.contains("hide")) return;
+  var start = $("proc-start"); if (start) start.classList.add("hide");
+  $("proc-head").classList.add("hide");
+  $("proc-conns").innerHTML = '<div class="proc-empty"><div class="spin" style="width:28px;height:28px;border-width:3px;margin-bottom:10px"></div>Сканируем сетевые соединения…</div>';
+  var pc = $("proc-count"); if (pc) pc.textContent = "…";
+  procScanStarted = Date.now(); procScanning = true; procCancelRequested = false;
+  procScanStage();
+  await loadProcBlocked();
+  await exec("rm -f " + WORK + "/scan.stop");
+  await exec("nohup " + PY + " " + BASE + "/procs.py scan >" + WORK + "/procs.scan.log 2>&1 &");
+  stopProcTimers();
+  procLoadTimer = setInterval(procScanStage, 300);
+  procScanPoll = setInterval(pollProcState, 550);
+  await pollProcState();
+}
+function hideProcs(){
+  if (procScanning) {
+    try { exec("touch " + WORK + "/scan.stop"); } catch (e) {}
+  }
+  stopTimers();
+  only("box-main");
+  try { history.replaceState({screen:"main"}, ""); } catch (e) {}
+  window.scrollTo(0,0);
+  refreshProcsCount();
+}
+async function cancelProcScan(){
+  if (!procScanning) return;
+  procCancelRequested = true;
+  var el = $("proc-load"); if (el) el.textContent = "Останавливаем сканирование…";
+  try { await exec("touch " + WORK + "/scan.stop"); } catch (e) {}
+  setTimeout(pollProcState, 700);
+}
+async function pollProcState(){
+  if (procScanBusy || $("box-procs").classList.contains("hide")) return;
+  procScanBusy = true;
+  try {
+    var r = await exec(PY + " " + BASE + "/procs.py state");
+    var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+    if (!d || !d.ok) {
+      $("proc-conns").innerHTML = '<div class="proc-empty">Ошибка чтения процессов.</div>';
+      $("proc-load").textContent = "Не удалось прочитать соединения";
+      stopProcTimers(); procScanning = false; return;
+    }
+    applyProcData(d);
+    if (!d.scanning) {
+      stopProcTimers();
+      procScanning = false;
+      var n = procApps.length;
+      var nc = (d.counts && d.counts.conns) || 0;
+      var stage = (d.meta && d.meta.stage) || "done";
+      var bar2 = $("proc-bar"), fill2 = $("proc-bar-fill");
+      if (bar2) bar2.classList.add("hide");
+      if (fill2) fill2.style.width = "0%";
+      var el = $("proc-load");
+      if (el) el.textContent = stage === "cancelled"
+        ? "Сканирование остановлено · найдено: " + n + " прил. · " + nc + " соед."
+        : "Готово · приложений " + n + " · соединений " + nc + " · " +
+          ((Date.now() - procScanStarted) / 1000).toFixed(1) + " с";
+    } else if (!procCancelRequested) {
+      var n2 = procApps.length;
+      var nc2 = (d.counts && d.counts.conns) || 0;
+      var sec = Math.floor((Date.now() - procScanStarted) / 1000);
+      var meta = d.meta || {};
+      var scanned = meta.scanned || 0, total = meta.total || 0;
+      var pct = total ? Math.min(99, Math.round(scanned / total * 100)) : 0;
+      var eta = scanned > 0 && total > scanned ? Math.round(sec * (total - scanned) / scanned) : null;
+      var bar = $("proc-bar"), fill = $("proc-bar-fill");
+      if (bar) bar.classList.remove("hide");
+      if (fill) fill.style.width = pct + "%";
+      var el2 = $("proc-load");
+      if (el2) el2.textContent = "Обработано " + scanned + "/" + total + " (" + pct + "%) · " +
+        n2 + " прил. · " + nc2 + " соед. · " + sec + " с" + (eta != null ? " · осталось ~" + eta + " с" : "");
+    }
+  } finally {
+    procScanBusy = false;
+  }
+}
+function applyProcData(d){
+  procApps = d.apps || [];
+  var n = (d.counts && d.counts.apps) || procApps.length;
+  var nc = (d.counts && d.counts.conns) || 0;
+  var pc = $("proc-count"); if (pc) pc.textContent = n;
+  var tp = $("tile-procs-count"); if (tp) tp.textContent = n;
+  var mt = $("proc-meta");
+  if (mt) mt.textContent = d.meta
+    ? ("Проверено сокетов: " + (d.meta.scanned || 0) + (d.meta.total ? (" из " + d.meta.total) : "") +
+       " · имён в кэше: " + (d.meta.ptr_cached || 0))
+    : "";
+  if (!procApps.length) {
+    renderProcCards();
+    if (!d.scanning) {
+      $("proc-head").classList.add("hide");
+      $("proc-conns").innerHTML = '<div class="proc-empty">Пока нет активных приложений. Откройте приложение с сетью и вернитесь.</div>';
+    }
+    return;
+  }
+  var exists = false;
+  for (var i = 0; i < procApps.length; i++) {
+    if (procApps[i].uid === procSel) { exists = true; break; }
+  }
+  if (!exists) procSel = procApps[0].uid;
+  renderProcCards();
+  renderProcConns();
+  for (var j = 0; j < procApps.length; j++) {
+    var a = procApps[j];
+    if (!procShots[a.pkg] && !procShotBusy[a.pkg]) loadProcShot(a.pkg);
+  }
+}
+var procCardsSig = "", procScrollTimer = null;
+function applyProcCardSelection(cards){
+  var sc = null;
+  Array.prototype.forEach.call(cards.querySelectorAll(".proc-card"), function(card){
+    var on = card.getAttribute("data-uid") === procSel;
+    card.classList.toggle("sel", on);
+    if (on) sc = card;
+  });
+  if (procSel !== lastProcSel) {
+    if (sc && cards.scrollWidth > cards.clientWidth) {
+      var cr = cards.getBoundingClientRect();
+      var sr = sc.getBoundingClientRect();
+      var left = cards.scrollLeft + (sr.left - cr.left) - (cards.clientWidth - sc.offsetWidth) / 2;
+      try { cards.scrollTo({left: Math.max(0, left), behavior: "smooth"}); } catch (e) { cards.scrollLeft = Math.max(0, left); }
+    }
+    lastProcSel = procSel;
+  }
+}
+function renderProcCards(){
+  var cards = $("proc-cards");
+  if (!cards) return;
+  if (!cards.getAttribute("data-scroll-bound")) {
+    cards.setAttribute("data-scroll-bound", "1");
+    cards.addEventListener("scroll", procScrollSelect, {passive:true});
+  }
+  var sig = procApps.map(function(a){
+    return [a.uid, a.count || 0, a.active ? 1 : 0, a.pkg || "", procShots[a.pkg] ? 1 : 0].join(":");
+  }).join("|");
+  if (sig === procCardsSig && cards.children.length) { applyProcCardSelection(cards); return; }
+  procCardsSig = sig;
+  var prev = cards.scrollLeft;
+  cards.innerHTML = procApps.map(function(a){
+    var sh = procShots[a.pkg] || {};
+    var meta = appMeta[a.pkg] || {};
+    var label = sh.label || meta.label || a.name || a.pkg || "";
+    if (label && a.name !== label) a.name = label;
+    var act = a.active ? " active" : "";
+    var iconSrc = sh.icon || meta.icon || "";
+    var icon = iconSrc ? '<img src="' + iconSrc + '">' : esc((label || "?").slice(0, 1));
+    var shot = sh.snapshot ? '<img class="proc-shot" src="' + sh.snapshot + '">' :
+      '<div class="proc-shot ph">' + (iconSrc ? '<img src="' + iconSrc + '">' : esc(label)) + '</div>';
+    return '<div class="proc-card' + act + '" data-uid="' + esc(a.uid) + '">' + shot +
+      '<span class="pc-count">' + esc(a.count || 0) + '</span>' +
+      '<div class="proc-row"><div class="proc-ico">' + icon + '</div>' +
+      '<div class="proc-name">' + esc(label) + '</div></div></div>';
+  }).join("");
+  cards.scrollLeft = prev;
+  Array.prototype.forEach.call(cards.querySelectorAll(".proc-card"), function(card){
+    card.onclick = function(){
+      procSel = card.getAttribute("data-uid");
+      applyProcCardSelection(cards);
+      renderProcConns();
+    };
+  });
+  applyProcCardSelection(cards);
+}
+function procScrollSelect(){
+  if (procScrollTimer) clearTimeout(procScrollTimer);
+  procScrollTimer = setTimeout(function(){
+    var cards = $("proc-cards");
+    if (!cards || $("box-procs").classList.contains("hide")) return;
+    var cr = cards.getBoundingClientRect();
+    var mid = cr.left + cr.width / 2;
+    var best = null, bestD = 1e9;
+    Array.prototype.forEach.call(cards.querySelectorAll(".proc-card"), function(card){
+      var r = card.getBoundingClientRect();
+      var d = Math.abs((r.left + r.width / 2) - mid);
+      if (d < bestD) { bestD = d; best = card; }
+    });
+    if (!best) return;
+    var uid = best.getAttribute("data-uid");
+    if (uid === procSel) return;
+    procSel = uid;
+    lastProcSel = uid;
+    Array.prototype.forEach.call(cards.querySelectorAll(".proc-card"), function(card){
+      card.classList.toggle("sel", card === best);
+    });
+    renderProcConns();
+  }, 150);
+}
+function isDomainName(host){
+  var h = String(host || "");
+  return h.indexOf(":") < 0 && /[a-z]/i.test(h) && !/^\d+(\.\d+){3}$/.test(h);
+}
+function procConnState(c){
+  var raw = (c && c.states) || [];
+  var sts = [], i, s;
+  for (i = 0; i < raw.length; i++) sts.push(String(raw[i]).toUpperCase().replace(/[^A-Z]/g, ""));
+  var acts = ["ESTAB", "ESTABLISHED"];
+  for (i = 0; i < acts.length; i++) if (sts.indexOf(acts[i]) >= 0) return "active";
+  var waits = ["SYNSENT", "SYNRECV", "NEWSYNRECV", "UNCONN"];
+  for (i = 0; i < waits.length; i++) if (sts.indexOf(waits[i]) >= 0) return "wait";
+  var closes = ["TIMEWAIT", "CLOSEWAIT", "FINWAIT1", "FINWAIT2", "LASTACK", "CLOSING", "CLOSE", "CLOSED"];
+  for (i = 0; i < sts.length; i++) if (closes.indexOf(sts[i]) >= 0) return "off";
+  return "wait";
+}
+function procConnStateLabel(st){
+  return st === "active" ? "активно" : (st === "off" ? "отключено" : "ждёт");
+}
+function renderProcConns(){
+  var app = null;
+  for (var i = 0; i < procApps.length; i++) {
+    if (procApps[i].uid === procSel) { app = procApps[i]; break; }
+  }
+  if (!app) { $("proc-conns").innerHTML = '<div class="proc-empty">Выберите приложение.</div>'; return; }
+  var box = $("proc-conns");
+  var atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+  var keep = box.scrollTop;
+  var now = Date.now() / 1000;
+  var conns = app.conns || [];
+  var head = $("proc-head");
+  head.classList.remove("hide");
+  var seen = procSeen[app.uid] || (procSeen[app.uid] = {});
+  var n = conns.length;
+  var active = 0, waiting = 0, off = 0;
+  var html = conns.map(function(c, idx){
+    var age = Math.max(0, Math.floor(now - (c.last || now)));
+    var st = procConnState(c);
+    if (st === "active") active++; else if (st === "wait") waiting++; else off++;
+    var isNew = !seen[c.host];
+    seen[c.host] = true;
+    var db = procIsDomainBlocked(c.host, app.uid);
+    var ipb = procIsIpBlocked(c, app.uid);
+    var mark = (db || ipb) ? "⛔ " : "";
+    var rec = c.recommendation || "";
+    var cls = rec.indexOf("Можно") === 0 ? "bad" : ((rec.indexOf("Неизвестный") === 0 || rec.indexOf("Осторожно") === 0) ? "warn" : "good");
+    var tag = db ? " · домен заблокирован" : (ipb ? " · IP заблокирован" : "");
+    var unblocked = db || ipb;
+    return '<div class="proc-conn st-' + st + (isNew ? ' new' : '') + '" data-host="' + esc(c.host) + '" data-i="' + idx + '">' +
+      '<div class="hn"><span class="st-dot"></span>' + mark + esc(c.host) + ' <span class="badge ' + cls + '">' + esc(rec) + '</span></div>' +
+      '<div class="mt"><span class="st-tag">' + procConnStateLabel(st) + '</span> · ' + esc((c.ips || []).join(", ")) +
+      ' · ' + esc((c.protocols || []).join("/")) + ' · ' + age + ' с · ' + c.count + ' обр.' + tag + '</div>' +
+      '</div>';
+  }).join("");
+  head.textContent = app.name + " · UID " + app.uid + " · всего " + n +
+    " · активно " + active + " · ждёт " + waiting + " · отключено " + off;
+  box.innerHTML = html || '<div class="proc-empty">Нет установленных соединений. Приложение могло обращаться только к DNS.</div>';
+  if (atBottom) {
+    try { box.scrollTo({top: box.scrollHeight, behavior: "smooth"}); } catch (e) { box.scrollTop = box.scrollHeight; }
+  } else {
+    box.scrollTop = keep;
+  }
+  Array.prototype.forEach.call(box.querySelectorAll(".proc-conn"), function(row){
+    row.onclick = function(){
+      var idx = parseInt(row.getAttribute("data-i"), 10);
+      var c = conns[idx];
+      if (!c) return;
+      openConnMenu(app, c);
+    };
+  });
+}
+function openConnMenu(app, c){
+  var host = c.host || "", ips = c.ips || [];
+  var rstate = procRuleState(host, ips, app.uid);
+  var blocked = rstate.app || rstate.system || rstate.appall;
+  var h = '<div class="pnote">' + esc(host) + (ips.length ? '<br>IP: ' + esc(ips.join(", ")) : "") + '</div>';
+  h += '<div class="grid2" style="margin-top:8px">' +
+    '<button class="btn sm" id="cm-block">' + (blocked ? "Снять блокировку" : "Заблокировать") + '</button>' +
+    '<button class="btn sec sm" id="cm-tools">Инструменты</button>' +
+    '<button class="btn sec sm" id="cm-packets">Пакеты</button>' +
+    '<button class="btn warn sm" id="cm-kill">Разрыв</button>' +
+    '</div>';
+  openPanel("Соединение · " + host, h);
+  $("cm-block").onclick = function(){
+    if (blocked) procUnblock(app, host, ips, true);
+    else openBlockSheet(host, ips, app);
+  };
+  $("cm-tools").onclick = function(){ closePanel(); openTools(host, ips); };
+  $("cm-packets").onclick = function(){ closePanel(); openPackets(host, ips); };
+  $("cm-kill").onclick = function(){ closePanel(); killConn(c); };
+}
+async function killConn(c){
+  var host = c.host || "", ips = c.ips || [];
+  if (!(await modalSwap("Разорвать соединение?\n\n" + (host ? "Хост: " + host : "") + (ips.length ? "\nIP: " + ips.join(", ") : "") + "\n\nТекущие TCP/UDP-сессии будут закрыты.", "Разорвать", "Отмена"))) return;
+  var r = await exec(PY + " " + BASE + "/procs.py killconn " + shq(host) + " " + shq(ips.join(",")));
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  if (d && d.ok) toast("Соединение разорвано");
+  else toast((d && d.error) || "Не удалось разорвать", true);
+  renderProcConns();
+}
+async function procUnblock(app, host, ips, confirm){
+  if (confirm && !(await modal("Снять блокировку?\n\n" + (host ? "Хост: " + host : "") + (ips && ips.length ? "\nIP: " + ips.join(", ") : "") + "\n\nРазрешить приложению трафик к этому адресу?", true))) return;
+  var payload = JSON.stringify({uid: app.uid, pkg: app.pkg || "", ips: ips || [], domains: host ? [host] : [], components: [], mode: "unblock"});
+  await exec("printf '%s' " + shq(payload) + " > " + WORK + "/selection.json");
+  var r = await exec(PY + " " + BASE + "/apply_rules.py apply");
+  var res; try { res = JSON.parse(r.out); } catch (e) { res = {ok:false,error:(r.err||r.out||"нет ответа")}; }
+  if (res.ok) {
+    loadProcBlocked();
+    renderProcConns();
+    if (report) renderHosts();
+    closePanel();
+    toast(res.msg || "Готово");
+  } else {
+    modal("Ошибка: " + ((res && res.error) || "не удалось снять блокировку"));
+  }
+}
+async function loadProcShot(pkg){
+  if (!pkg || procShots[pkg] || procShotBusy[pkg]) return;
+  procShotBusy[pkg] = true;
+  try {
+    var r = await exec(PY + " " + BASE + "/procs.py shot " + shq(pkg));
+    var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+    procShots[pkg] = d && d.ok
+      ? {label: d.label || "", icon: d.icon || "", snapshot: d.snapshot || ""}
+      : {label: "", icon: "", snapshot: ""};
+    if (d && d.ok && d.label) {
+      appMeta[pkg] = { label: d.label, icon: d.icon || (appMeta[pkg] ? appMeta[pkg].icon : "") };
+      apps.forEach(function(a){ if (a.pkg === pkg) a.name = d.label; });
+      procApps.forEach(function(a){ if (a.pkg === pkg) a.name = d.label; });
+    }
+  } finally {
+    procShotBusy[pkg] = false;
+    if (!$("box-procs").classList.contains("hide")) {
+      renderProcCards();
+      renderProcConns();
+    }
+  }
+}
+function procSelectedApp(){
+  for (var i = 0; i < procApps.length; i++) {
+    if (procApps[i].uid === procSel) return procApps[i];
+  }
+  return null;
+}
+function openProcAppPanel(){
+  var a = procSelectedApp();
+  if (!a) { modal("Сначала выберите приложение."); return; }
+  var known = apps.filter(function(x){ return x.pkg === a.pkg; })[0];
+  showAppPanel(known || {pkg:a.pkg, uid:a.uid, name:a.name || a.pkg, shared:false}, true);
+}
+async function procApplyBlock(app, ips, domains){
+  var payload = JSON.stringify({uid: app.uid, pkg: app.pkg || "", ips: ips || [],
+    domains: domains || [], components: [], mode: "block"});
+  await exec("printf '%s' " + shq(payload) + " > " + WORK + "/selection.json");
+  var r = await exec(PY + " " + BASE + "/apply_rules.py apply");
+  var d = null; try { d = JSON.parse(r.out); } catch (e) {}
+  return {ok: !!(d && d.ok), res: d, raw: r};
+}
+function procRuleState(host, ips, uid){
+  var isDom = isDomainName(host), h = String(host || "").toLowerCase();
+  var st = {app: false, system: false, appall: false};
+  if (isDom) {
+    if (procBlockedDomains[h]) st.system = true;
+    var own = procUidRules[String(uid)];
+    if (own) for (var d in own.domains) {
+      if (h === d || h.endsWith("." + d)) { st.app = true; break; }
+    }
+  } else {
+    if (procBlocked[host]) st.system = true;
+    var own2 = procUidRules[String(uid)];
+    if (own2) for (var i = 0; i < (ips || []).length; i++) if (own2.ips[ips[i]]) { st.app = true; break; }
+  }
+  var wl = procUidRules[String(uid)] && procUidRules[String(uid)].wl;
+  if (wl && !(wl.ips || []).length && !(wl.domains || []).length) st.appall = true;
+  if (wl && ((wl.ips || []).length || (wl.domains || []).length)) st.allowlist = true;
+  return st;
+}
+function openBlockSheet(host, ips, app){
+  if (!app) { modal("Сначала выберите приложение."); return; }
+  if (!requireModule()) return;
+  var isDom = isDomainName(host);
+  var st = procRuleState(host, ips || [], app.uid);
+  var name = app.name || app.pkg || ("UID " + app.uid);
+  var opts = [
+    {id:"app", icon:"📱", t:"Только это приложение",
+     d: "Блокировать " + (isDom ? "домен" : "IP") + " только для «" + name + "». Остальные приложения не затрагиваются.",
+     s: st.app ? "уже включено" : ""},
+    {id:"system", icon:"🌐", t:"Во всей системе",
+     d: "Блокировать " + (isDom ? "домен" : "IP") + " для всех приложений через глобальные правила.",
+     s: st.system ? "уже включено" : ""},
+    {id:"appall", icon:"⛔", t:"Всё приложение",
+     d: "Заблокировать любые новые соединения «" + name + "» (кроме DNS и уже открытых).",
+     s: st.appall ? "уже включено" : ""}
+  ];
+  var un = [];
+  if (st.app) un.push({id:"un-app", t:"Снять блокировку для приложения"});
+  if (st.system) un.push({id:"un-system", t:"Снять глобальную блокировку"});
+  if (st.appall) un.push({id:"un-appall", t:"Разрешить приложению трафик"});
+  var h = '<div class="pnote">Цель: <b>' + esc(host) + '</b>' +
+    (ips && ips.length ? '<br>IP: ' + esc(ips.join(", ")) : '') +
+    '<br>Приложение: <b>' + esc(name) + '</b> · UID ' + esc(app.uid) + '</div>';
+  if (isDom) {
+    h += '<div class="section-title" style="margin:6px 0 4px">Домен для блокировки</div>' +
+      '<input type="text" id="block-host" value="' + esc(host) + '" autocomplete="off" spellcheck="false">' +
+      panelNote("Можно начать с *: *.mail.ru заблокирует поддомены. Внутри имени * не поддерживается. Блокировка по домену работает в TLS/HTTP; QUIC может обойти её.");
+  }
+  h += '<div class="section-title" style="margin:10px 0 6px">Что блокировать</div>';
+  h += opts.map(function(o){
+    return '<button class="block-opt' + (o.id === "app" ? ' sel' : '') + '" data-scope="' + o.id + '">' +
+      '<span class="bo-ic">' + o.icon + '</span><span class="grow"><span class="bo-t">' + esc(o.t) + '</span>' +
+      '<span class="bo-d">' + esc(o.d) + '</span>' + (o.s ? '<span class="bo-s">' + esc(o.s) + '</span>' : '') + '</span></button>';
+  }).join("");
+  if (un.length) {
+    h += '<div class="section-title" style="margin:12px 0 6px">Снять блокировку</div>';
+    h += un.map(function(o){
+      return '<button class="block-opt" data-scope="' + o.id + '"><span class="bo-ic">↺</span><span class="grow"><span class="bo-t">' + esc(o.t) + '</span></span></button>';
+    }).join("");
+  }
+  h += '<div class="grid2" style="margin-top:12px"><button class="btn sec" id="block-cancel">Отмена</button>' +
+       '<button class="btn" id="block-ok">Применить</button></div>';
+  h += panelNote("Правила сохраняются и действуют после закрытия окна. Для приложения с общим UID правило затронет все приложения этого UID.");
+  openPanel("Блокировка · " + host, h);
+  var chosen = "app";
+  Array.prototype.forEach.call($("panel-body").querySelectorAll(".block-opt"), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call($("panel-body").querySelectorAll(".block-opt"), function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      chosen = b.getAttribute("data-scope");
+    };
+  });
+  $("block-cancel").onclick = closePanel;
+  $("block-ok").onclick = async function(){
+    var target = host;
+    var inp = $("block-host");
+    if (inp) {
+      target = inp.value.trim();
+      if (!target) { modal("Введите домен."); return; }
+    }
+    $("block-ok").disabled = true;
+    $("block-ok").textContent = "Применяем…";
+    var res = await applyBlockChoice(chosen, target, ips || [], app);
+    $("block-ok").disabled = false;
+    $("block-ok").textContent = "Применить";
+    if (res && res.ok) {
+      await loadProcBlocked();
+      renderProcConns();
+      if (report) renderHosts();
+      closePanel();
+      toast(res.msg || "Готово");
+      if (res.modal) modal(res.modal);
+    } else {
+      modal("Ошибка: " + ((res && res.error) || "не удалось применить правило"));
+    }
+  };
+}
+async function applyBlockChoice(scope, host, ips, app){
+  var isDom = isDomainName(host);
+  var uid = app.uid, pkg = app.pkg || "", name = app.name || pkg;
+  if (scope === "appall") {
+    var r = await procApplyBlock({uid:uid, pkg:pkg}, [], []);
+    if (!r.ok) return {ok:false, error:(r.raw.err || r.raw.out || (r.res && r.res.error) || "нет ответа")};
+    return {ok:true, msg:"Все новые соединения «" + name + "» блокируются", modal:"Всё приложение «" + name + "» заблокировано. DNS и уже открытые соединения могут продолжать работать. Чтобы применить режим сразу, перезапустите приложение."};
+  }
+  if (scope === "app") {
+    var r2 = await procApplyBlock(app, isDom ? [] : (ips.length ? ips : [host]), isDom ? [host] : []);
+    if (!r2.ok) return {ok:false, error:(r2.raw.err || r2.raw.out || (r2.res && r2.res.error) || "нет ответа")};
+    var rr = (r2.res && r2.res.result) || {};
+    var warn = (rr.warnings && rr.warnings.length) ? "\n" + rr.warnings.join("; ") : "";
+    return {ok:true, msg:(isDom ? "Домен " : "IP ") + host + " заблокирован только для «" + name + "»",
+            modal:(isDom ? "Домен " + host + " заблокирован только для «" + name + "» (по SNI/Host, без списка IP)."
+                         : "IP " + host + " заблокирован только для «" + name + "».") + warn};
+  }
+  if (scope === "system") {
+    var r3;
+    if (isDom) r3 = await exec(PY + " " + BASE + "/hunt.py block_domain " + shq(host));
+    else r3 = await exec(PY + " " + BASE + "/hunt.py block " + shq(host) + " " + shq((ips.length ? ips : [host]).join(",")));
+    var d3 = null; try { d3 = JSON.parse(r3.out); } catch (e) {}
+    if (!d3 || !d3.ok) return {ok:false, error:(d3 && d3.error) || (r3.err || r3.out) || "нет ответа"};
+    return {ok:true, msg:"Глобально заблокировано: " + host,
+            modal:"«" + host + "» заблокирован во всей системе. Это правило видно в разделе «Фильтры»."};
+  }
+  if (scope === "un-app") {
+    var r4;
+    if (isDom) r4 = await exec(PY + " " + BASE + "/apply_rules.py remove_domain " + shq(uid) + " " + shq(host));
+    else {
+      var list = ips.length ? ips : [host], last = null;
+      for (var i = 0; i < list.length; i++) {
+        last = await exec(PY + " " + BASE + "/apply_rules.py remove_ip " + shq(uid) + " " + shq(list[i]));
+      }
+      r4 = last || {out:""};
+    }
+    var d4 = null; try { d4 = JSON.parse(r4.out); } catch (e) {}
+    if (d4 && d4.ok === false) return {ok:false, error:d4.error || "не удалось"};
+    return {ok:true, msg:"Блокировка для приложения снята"};
+  }
+  if (scope === "un-system") {
+    var r5 = isDom
+      ? await exec(PY + " " + BASE + "/hunt.py unblock_domain " + shq(host))
+      : await exec(PY + " " + BASE + "/hunt.py unblock " + shq(host));
+    var d5 = null; try { d5 = JSON.parse(r5.out); } catch (e) {}
+    if (!d5 || !d5.ok) return {ok:false, error:(d5 && d5.error) || "не удалось"};
+    return {ok:true, msg:"Глобальная блокировка снята"};
+  }
+  if (scope === "un-appall") {
+    var r6 = await exec(PY + " " + BASE + "/apply_rules.py remove_whitelist " + shq(uid));
+    var d6 = null; try { d6 = JSON.parse(r6.out); } catch (e) {}
+    if (!d6 || !d6.ok) return {ok:false, error:(d6 && d6.error) || "не удалось"};
+    return {ok:true, msg:"Приложению снова разрешён трафик"};
+  }
+  return {ok:false, error:"неизвестный вариант"};
+}
+
+/* ---------- навигация ---------- */
+function home(){
+  stopTimers();
+  only("box-main");
+  sel = null; resetComponents(); renderList();
+  try { history.replaceState({screen:"main"}, ""); } catch (e) {}
+  window.scrollTo(0,0);
+  refreshRulesCount(); refreshProcsCount();
+}
+function recapture(){
+  if (!sel) { showApps(); return; }
+  stopTimers();
+  only("box-app"); hideStatus();
+  try { history.replaceState({screen:"app"}, ""); } catch (e) {}
+  window.scrollTo(0,0);
+}
+
+/* ---------- обработчики ---------- */
+$("q").addEventListener("input", function(){ metaGen++; shownPage = PAGE; applyFilter(); });
+$("btn-more").addEventListener("click", function(){ shownPage += PAGE; renderList(); scheduleVisibleMeta(); });
+$("btn-refresh").addEventListener("click", function(){ loadApps(true); });
+$("mod-enabled").addEventListener("change", function(){ toggleModule(this.checked); });
+$("btn-theme").addEventListener("click", toggleTheme);
+$("tile-apps").addEventListener("click", showApps);
+$("tile-procs").addEventListener("click", showProcs);
+$("tile-hunt").addEventListener("click", toggleHunt);
+$("tile-rules").addEventListener("click", showRules);
+$("tile-cpu").addEventListener("click", function(){ showCpuPanel(); });
+$("btn-apps-back").addEventListener("click", home);
+/* Из панели процесса «назад» возвращает к процессу, а не в список приложений. */
+function backFromApp(){
+  if (appFromProcs) {
+    appFromProcs = false;
+    only("box-procs"); hideStatus();
+    try { history.replaceState({screen:"procs"}, ""); } catch (e) {}
+    if (procApps.length) renderProcConns();
+    window.scrollTo(0,0);
+    return;
+  }
+  showApps();
+}
+$("btn-app-back").addEventListener("click", function(){
+  // Шагаем назад по истории, чтобы не оставлять лишних записей.
+  try { history.back(); } catch (e) { backFromApp(); }
+});
+$("btn-launch").addEventListener("click", launchApp);
+$("btn-capture").addEventListener("click", startCapture);
+$("btn-work-back").addEventListener("click", function(){ only("box-app"); });
+$("btn-work-launch").addEventListener("click", launchApp);
+$("btn-report-back").addEventListener("click", function(){ only("box-app"); });
+$("btn-final-launch").addEventListener("click", launchApp);
+$("btn-reset-all").addEventListener("click", clearAll);
+$("btn-rules-back").addEventListener("click", hideRules);
+$("btn-procs-back").addEventListener("click", hideProcs);
+$("btn-proc-analyze").addEventListener("click", startProcScan);
+$("btn-stop").addEventListener("click", stopCapture);
+$("btn-comp").addEventListener("click", showComponents);
+$("btn-comps-back").addEventListener("click", hideComponents);
+$("btn-analyze").addEventListener("click", function(){ startAppJob(false); });
+$("btn-proc-manage").addEventListener("click", openProcAppPanel);
+$("btn-apply").addEventListener("click", applySelected);
+$("btn-verify").addEventListener("click", verify);
+$("btn-recapture").addEventListener("click", recapture);
+$("btn-ad-domains").addEventListener("click", toggleBadSelection);
+Array.prototype.forEach.call(document.querySelectorAll("#mode-seg .seg-btn"), function(b){
+  b.addEventListener("click", function(){ setApplyMode(b.getAttribute("data-mode")); });
+});
+function updateHostsHint(){
+  var n = document.querySelectorAll(".host-chk:checked").length;
+  var el = $("hosts-hint");
+  var bad = hostRecs();
+  if (el) el.textContent = n ? ("Выбрано: " + n) :
+    (bad > 0 ? ("Нежелательных: " + bad + " · отметьте вручную или нажмите кнопку") : "Отметьте домены для блокировки");
+}
+
+/* ---------- старт ---------- */
+function selfTest(){
+  var out = ["сборка 1.19.0"];
+  out.push("typeof ksu = " + (typeof window.ksu));
+  out.push("typeof ksud = " + (typeof window.ksud));
+  try { out.push("exec = " + (window.ksu ? (typeof window.ksu.exec) : "-")); } catch(e){ out.push("execErr = " + e); }
+  try {
+    if (window.ksu) {
+      var s = window.ksu.exec("echo HI");
+      out.push("exec1 = " + String(s).replace(/\n/g, "\\n"));
+    }
+  } catch(e) { out.push("exec1Err = " + e); }
+  try {
+    if (window.ksu) {
+      var keys = [];
+      for (var k in window.ksu) { keys.push(k); }
+      out.push("keys = " + (keys.length ? keys.join(",") : "(пусто)"));
+    }
+  } catch(e) { out.push("keysErr = " + e); }
+  return out.join("\n");
+}
+function bootProgress(pct, text){
+  var b = $("boot-bar"), f = b && b.querySelector("i"), s = $("status");
+  if (b) b.classList.remove("hide");
+  if (f) f.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  if (s && text != null) s.textContent = text;
+}
+function bootDone(){
+  var b = $("boot-bar");
+  if (b) b.classList.add("hide");
+}
+async function reconnect(loadList){
+  bootProgress(35, "Проверка доступа к KernelSU…");
+  EXEC_MODE = null;
+  var st = selfTest();
+  var ok = await detectApi();
+  if (!ok) {
+    setStatus("Нет связи с KernelSU", true);
+    bootDone();
+    diag(st + "\nAPI не определён.");
+    if (!apps.length) $("list").innerHTML = '<div class="center muted" style="padding:24px">Нет доступа к backend. Откройте модуль через KSUWebUI и нажмите «Обновить список».</div>';
+    return;
+  }
+  bootProgress(65, "Загружаем данные…");
+  // Успех: прячем отладочный блок и служебное сообщение.
+  $("diag").classList.add("hide");
+  $("diag").textContent = "";
+  var tt = $("toast");
+  if (tt) tt.className = "toast";
+  if (tt) tt.style.visibility = "hidden";
+  var stEl = $("status");
+  if (stEl) { stEl.textContent = ""; stEl.className = ""; }
+  if (loadList) await loadApps(true);
+  refreshCpuCount();
+  bootProgress(100, "Готово");
+  setTimeout(bootDone, 500);
+}
+(async function boot(){
+  bootProgress(5, "Запуск…");
+  try { applyTheme(localStorage.getItem("apg-theme") || document.documentElement.getAttribute("data-theme") || "light"); } catch (e) { applyTheme("light"); }
+  bootProgress(15, "Чтение состояния модуля…");
+  await refreshModuleState();
+  bootProgress(25, "Подключение к backend…");
+  await reconnect(false);
+  refreshRulesCount();
+  refreshProcsCount();
+  bootProgress(100, "Готово");
+  setTimeout(bootDone, 500);
+})();
+</script>
+</body>
+</html>

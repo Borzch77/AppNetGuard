@@ -1,0 +1,6 @@
+#!/system/bin/sh
+# Обёртка запуска Python из Termux в root-окружении модуля.
+# Добавляет библиотеки Termux и инструменты (aapt2 и т.п.) в окружение.
+export LD_LIBRARY_PATH="/data/data/com.termux/files/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="/data/data/com.termux/files/usr/bin:/system/bin:/system/xbin:/data/adb/ksu/bin:${PATH}"
+exec /data/data/com.termux/files/usr/bin/python3 "$@"
