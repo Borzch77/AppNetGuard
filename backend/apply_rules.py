@@ -7,7 +7,7 @@ import time
 
 from common import (RULES, SELECTION, WORK, read_json, write_json, log_action,
                     base_env, is_enabled, set_enabled, valid_uid, valid_host,
-                    valid_cidr, valid_component, as_list)
+                    valid_cidr, valid_component, as_list, valid_source)
 import hunt
 
 IPT = "iptables"
@@ -70,17 +70,53 @@ def _del_ip(uid, cidr):
 def _chain(uid):
     return "APPNET_WL_%s" % uid
 
-def _sni_specs(uid, domain):
-    """Правила блокировки домена для конкретного UID: owner + строка TLS SNI/Host."""
-    base = ["-m", "owner", "--uid-owner", uid]
-    return [
-        base + ["-p", "tcp", "--dport", "443", "-m", "string", "--string", domain,
-                "--algo", "bm", "--to", "1500", "-j", "DROP"],
-        base + ["-p", "tcp", "--dport", "80", "-m", "string", "--string", "Host: " + domain,
-                "--algo", "bm", "--to", "1500", "-j", "DROP"],
-    ]
+def _parse_ports(value):
+    """Разбирает список портов (строка '443,80,6447' или список). None => None."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        raw = value.split(",")
+    elif isinstance(value, (list, tuple)):
+        raw = list(value)
+    else:
+        raise ValueError("ports")
+    out = []
+    for p in raw:
+        s = str(p).strip()
+        if not s or not s.isdigit():
+            raise ValueError("ports")
+        n = int(s)
+        if n < 1 or n > 65535:
+            raise ValueError("ports")
+        if n not in out:
+            out.append(n)
+    if not out:
+        raise ValueError("ports")
+    return out
 
-def _add_domain_uid(uid, domain):
+
+def _domain_ports(entry):
+    """Порты правила: [443, 80] по умолчанию; 443/иные — SNI, 80 — Host."""
+    ports = entry.get("ports") if isinstance(entry, dict) else entry
+    try:
+        parsed = _parse_ports(ports)
+    except ValueError:
+        parsed = None
+    return parsed if parsed else [443, 80]
+
+
+def _sni_specs(uid, domain, ports=None):
+    """Правила блокировки домена для UID: owner + строка TLS SNI/Host по портам."""
+    base = ["-m", "owner", "--uid-owner", uid, "-p", "tcp"]
+    specs = []
+    for port in _domain_ports(ports):
+        needle = ("Host: " + domain) if port == 80 else domain
+        specs.append(base + ["--dport", str(port), "-m", "string", "--string", needle,
+                             "--algo", "bm", "--to", "1500", "-j", "DROP"])
+    return specs
+
+
+def _add_domain_uid(uid, domain, ports=None):
     """Блокировка домена только для приложения — по SNI/Host, без списка IP."""
     uid = valid_uid(uid)
     domain = valid_host(domain)
@@ -88,7 +124,7 @@ def _add_domain_uid(uid, domain):
         return "invalid"
     added = 0
     for tool in (IPT, IPT6):
-        for spec in _sni_specs(uid, domain):
+        for spec in _sni_specs(uid, domain, ports):
             code, _ = _run([tool, "-C", "OUTPUT"] + spec)
             if code == 0:
                 added += 1
@@ -100,13 +136,14 @@ def _add_domain_uid(uid, domain):
                 log_action("domain sni fail uid=%s %s: %s" % (uid, domain, out.strip()[:120]))
     return "ok" if added else "fail"
 
-def _del_domain_uid(uid, domain):
+
+def _del_domain_uid(uid, domain, ports=None):
     uid = valid_uid(uid)
     domain = valid_host(domain)
     if not uid or not domain:
         return
     for tool in (IPT, IPT6):
-        for spec in _sni_specs(uid, domain):
+        for spec in _sni_specs(uid, domain, ports):
             for _ in range(4):
                 code, _ = _run([tool, "-C", "OUTPUT"] + spec)
                 if code != 0:
@@ -164,7 +201,7 @@ def _apply_allow(uid, sel, data):
             data["ip_rules"].remove(r)
     for r in list(data["domain_rules"]):
         if str(r["uid"]) == uid:
-            _del_domain_uid(uid, r.get("domain", ""))
+            _del_domain_uid(uid, r.get("domain", ""), _domain_ports(r))
     data["domain_rules"] = [r for r in data["domain_rules"] if str(r["uid"]) != uid]
 
     ips = set()
@@ -303,7 +340,7 @@ def apply_selection(path=SELECTION):
                 data["ip_rules"] = [r for r in data["ip_rules"]
                                     if not (str(r["uid"]) == uid and r["cidr"] == v)]
         entry["ips"] = []
-        st = _add_domain_uid(uid, domain)
+        st = _add_domain_uid(uid, domain, _domain_ports(entry))
         if st != "ok":
             results["warnings"].append("Домен %s: правило не добавлено" % domain)
         if sel.get("ip_fallback"):
@@ -358,22 +395,19 @@ def _domain_ips(entry):
     return ips
 
 
-def remove_domain(uid, domain):
-    uid = valid_uid(uid)
-    domain = valid_host(domain)
-    if not uid or not domain:
-        return {"ok": False, "error": "неверный UID или домен"}
-    data = _load()
-    entry = None
+def _domain_entry(data, uid, domain):
     for r in data["domain_rules"]:
         if str(r.get("uid")) == uid and r.get("domain") == domain:
-            entry = r
-            break
+            return r
+    return None
+
+
+def _remove_domain_data(data, uid, domain, entry):
     stored = _domain_ips(entry) if entry else set()
     data["domain_rules"] = [r for r in data["domain_rules"]
                             if not (str(r.get("uid")) == uid
                                     and r.get("domain") == domain)]
-    _del_domain_uid(uid, domain)
+    _del_domain_uid(uid, domain, _domain_ports(entry))
     # Убираем IP-правила, оставшиеся от старой IP-based блокировки доменов.
     candidates = stored | {ip for ip in _resolve(domain) if valid_cidr(ip)}
     needed = set()
@@ -384,9 +418,101 @@ def remove_domain(uid, domain):
         _del_ip(uid, ip)
         data["ip_rules"] = [r for r in data["ip_rules"]
                             if not (str(r["uid"]) == uid and r["cidr"] == ip)]
+
+
+def add_domain(uid, domain, source=None, ports=None):
+    """Добавляет пер-UID доменное правило с меткой владельца и портами.
+
+    Чужое правило (без source или с другим source) не перезаписывается:
+    status=exists_foreign, owned=false. Порты по умолчанию: 443,80
+    (443 и остальные — SNI, 80 — Host). Владелец может сменить свои порты.
+    """
+    uid = valid_uid(uid)
+    domain = valid_host(domain)
+    if source is not None:
+        source = valid_source(source)
+        if not source:
+            return {"ok": False, "error": "неверный источник"}
+    try:
+        new_ports = _parse_ports(ports)
+    except ValueError:
+        return {"ok": False, "error": "неверные порты"}
+    if not uid or not domain:
+        return {"ok": False, "error": "неверный UID или домен"}
+    if not is_enabled():
+        return {"ok": False, "error": "AppNet Guard приостановлен"}
+    data = _load()
+    entry = _domain_entry(data, uid, domain)
+    if entry is not None:
+        owner = entry.get("source") or None
+        if owner != source:
+            return {"ok": True, "status": "exists_foreign", "owned": False,
+                    "added": False, "uid": uid, "domain": domain, "owner": owner}
+        old_ports = _domain_ports(entry)
+        target_ports = old_ports if new_ports is None else new_ports
+        if new_ports is not None and target_ports != old_ports:
+            _del_domain_uid(uid, domain, old_ports)
+            st = _add_domain_uid(uid, domain, target_ports)
+            if st != "ok":
+                _add_domain_uid(uid, domain, old_ports)
+                return {"ok": False, "error": "не удалось применить правило: %s" % st}
+            if target_ports == [443, 80]:
+                entry.pop("ports", None)
+            else:
+                entry["ports"] = target_ports
+            _save(data)
+            log_action("add_domain uid=%s domain=%s source=%s ports=%s (updated)" % (
+                uid, domain, source or "-", ",".join(str(p) for p in target_ports)))
+            return {"ok": True, "status": "updated", "owned": True, "added": False,
+                    "updated": True, "uid": uid, "domain": domain, "source": source,
+                    "ports": target_ports}
+        st = _add_domain_uid(uid, domain, target_ports)
+        if st != "ok":
+            return {"ok": False, "error": "не удалось применить правило: %s" % st}
+        return {"ok": True, "status": "exists", "owned": True, "added": False,
+                "uid": uid, "domain": domain, "source": source, "ports": target_ports}
+    target_ports = new_ports if new_ports is not None else [443, 80]
+    st = _add_domain_uid(uid, domain, target_ports)
+    if st != "ok":
+        return {"ok": False, "error": "не удалось применить правило: %s" % st}
+    entry = {"uid": uid, "domain": domain, "mode": "sni", "ips": []}
+    if source:
+        entry["source"] = source
+    if target_ports != [443, 80]:
+        entry["ports"] = target_ports
+    data["domain_rules"].append(entry)
     _save(data)
-    log_action("remove_domain uid=%s domain=%s" % (uid, domain))
-    return {"ok": True}
+    log_action("add_domain uid=%s domain=%s source=%s ports=%s" % (
+        uid, domain, source or "-", ",".join(str(p) for p in target_ports)))
+    return {"ok": True, "status": "added", "owned": True, "added": True,
+            "uid": uid, "domain": domain, "source": source, "ports": target_ports}
+
+
+def remove_domain(uid, domain, source=None):
+    uid = valid_uid(uid)
+    domain = valid_host(domain)
+    if source is not None:
+        source = valid_source(source)
+        if not source:
+            return {"ok": False, "error": "неверный источник"}
+    if not uid or not domain:
+        return {"ok": False, "error": "неверный UID или домен"}
+    data = _load()
+    entry = _domain_entry(data, uid, domain)
+    if source is not None:
+        if entry is None:
+            return {"ok": True, "status": "absent", "removed": False,
+                    "uid": uid, "domain": domain, "source": source}
+        owner = entry.get("source") or None
+        if owner != source:
+            return {"ok": True, "status": "not_owned", "removed": False,
+                    "uid": uid, "domain": domain, "owner": owner, "source": source}
+    _remove_domain_data(data, uid, domain, entry)
+    _save(data)
+    log_action("remove_domain uid=%s domain=%s source=%s" % (uid, domain, source or "-"))
+    if entry is None:
+        return {"ok": True, "status": "absent", "removed": False, "uid": uid, "domain": domain}
+    return {"ok": True, "status": "removed", "removed": True, "uid": uid, "domain": domain}
 
 
 def remove_whitelist(uid):
@@ -406,7 +532,7 @@ def suspend():
     for r in list(data["ip_rules"]):
         _del_ip(r["uid"], r["cidr"])
     for r in data["domain_rules"]:
-        _del_domain_uid(r["uid"], r.get("domain", ""))
+        _del_domain_uid(r["uid"], r.get("domain", ""), _domain_ports(r))
         for ip in _domain_ips(r):
             _del_ip(r["uid"], ip)
     for c in data["components"]:
@@ -457,7 +583,7 @@ def restore():
         if r.get("ips"):
             r["ips"] = []
             migrated += 1
-        _add_domain_uid(r["uid"], r.get("domain", ""))
+        _add_domain_uid(r["uid"], r.get("domain", ""), _domain_ports(r))
     for c in data["components"]:
         _run(["pm", "disable-user", "--user", "0", c["component"]])
     for uid, w in data.get("whitelist", {}).items():
@@ -475,7 +601,7 @@ def clear_all():
     for r in data["ip_rules"]:
         _del_ip(r["uid"], r["cidr"])
     for r in data["domain_rules"]:
-        _del_domain_uid(r["uid"], r.get("domain", ""))
+        _del_domain_uid(r["uid"], r.get("domain", ""), _domain_ports(r))
     for uid in list(data.get("whitelist", {}).keys()):
         _wl_clear(uid)
     for c in data["components"]:
@@ -512,9 +638,23 @@ if __name__ == "__main__":
     elif cmd == "remove_ip":
         out = (remove_ip(sys.argv[2], sys.argv[3]) if len(sys.argv) > 3
                else {"ok": False, "error": "нет аргументов"})
+    elif cmd == "add_domain":
+        if len(sys.argv) > 3 and len(sys.argv) <= 6:
+            src_arg = sys.argv[4] if len(sys.argv) > 4 else None
+            if src_arg == "-":
+                src_arg = None
+            ports_arg = sys.argv[5] if len(sys.argv) > 5 else None
+            out = add_domain(sys.argv[2], sys.argv[3], src_arg, ports_arg)
+        else:
+            out = {"ok": False, "error": "нет аргументов или лишние аргументы"}
     elif cmd == "remove_domain":
-        out = (remove_domain(sys.argv[2], sys.argv[3]) if len(sys.argv) > 3
-               else {"ok": False, "error": "нет аргументов"})
+        if len(sys.argv) > 3 and len(sys.argv) <= 5:
+            src_arg = sys.argv[4] if len(sys.argv) > 4 else None
+            if src_arg == "-":
+                src_arg = None
+            out = remove_domain(sys.argv[2], sys.argv[3], src_arg)
+        else:
+            out = {"ok": False, "error": "нет аргументов или лишние аргументы"}
     elif cmd == "remove_whitelist":
         out = (remove_whitelist(sys.argv[2]) if len(sys.argv) > 2
                else {"ok": False, "error": "нет аргументов"})

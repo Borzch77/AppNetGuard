@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("apg-theme")||"light")}catch(e){}</script>
-<title>AppNet Guard 1.20.2</title>
+<title>AppNet Guard 1.21.0</title>
 <style>
   :root{
     --p:#0a84ff; --s:#28b84c; --w:#ff9f0a; --e:#ff453a;
@@ -263,7 +263,7 @@
   </div>
   <div class="topright">
     <div class="topline">
-      <span class="badge warn" id="ver">v1.20.2</span>
+      <span class="badge warn" id="ver">v1.21.0</span>
       <button class="theme-btn" id="btn-theme" title="Ночная тема">☀️</button>
     </div>
     <label class="switch" id="mod-switch">
@@ -2886,7 +2886,7 @@ function updateHostsHint(){
 
 /* ---------- старт ---------- */
 function selfTest(){
-  var out = ["сборка 1.19.0"];
+  var out = ["сборка 1.21.0"];
   out.push("typeof ksu = " + (typeof window.ksu));
   out.push("typeof ksud = " + (typeof window.ksud));
   try { out.push("exec = " + (window.ksu ? (typeof window.ksu.exec) : "-")); } catch(e){ out.push("execErr = " + e); }

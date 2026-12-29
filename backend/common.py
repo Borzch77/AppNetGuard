@@ -80,6 +80,18 @@ def valid_uid(value):
 
 
 _PKG_RE = re.compile(r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$")
+_SOURCE_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,31}$")
+
+
+def valid_source(value):
+    """Нормализованный идентификатор владельца правила (например, hwcompanion)."""
+    if value is None:
+        return None
+    s = str(value).strip().lower()
+    if not s or not _SOURCE_RE.match(s):
+        return None
+    return s
+
 
 
 def valid_host(value, allow_wildcard=True):

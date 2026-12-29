@@ -5,6 +5,8 @@ KernelSU-модуль пер-приложенческого файрвола д�
 string SNI/Host), IP-правила, охота на рекламные хосты, разбор приложений
 и компонентов, отключение компонентов, WebUI и CLI `guard`.
 
+Автор: **Borzch77**.
+
 ## Установка
 
 1. Скопировать файлы модуля в `/data/adb/modules/appnet_guard/`
@@ -16,6 +18,6 @@ CLI: `su -c guard`.
 
 ## Версия
 
-Текущая версия — **v1.20.2** (`versionCode 12002`), см. `module.prop`.
+Текущая версия — **v1.21.0** (`versionCode 12100`), см. `module.prop`.
 
 Изменения — в [CHANGELOG.md](CHANGELOG.md).
